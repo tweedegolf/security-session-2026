@@ -13,7 +13,7 @@ mod pam;
 
 fn parse_sudoers() -> Result<Sudoers, Error> {
     // TODO: move to global configuration
-    let sudoers_path = "/etc/sudoers.test";
+    let sudoers_path = "/etc/sudoers";
 
     let (sudoers, syntax_errors) =
         Sudoers::new(sudoers_path).map_err(|e| Error::Configuration(format!("{e}")))?;
