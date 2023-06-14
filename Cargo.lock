@@ -211,15 +211,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "su"
-version = "1.6.0-ubumpu"
-dependencies = [
- "log",
- "sudo",
-]
-
-[[package]]
-name = "sudo"
+name = "sudo-rs"
 version = "1.6.0-ubumpu"
 dependencies = [
  "env_logger",

@@ -4,6 +4,9 @@ use std::path::PathBuf;
 
 pub mod help;
 
+#[cfg(test)]
+mod tests;
+
 #[derive(Debug, Default, PartialEq, Eq, Clone)]
 pub enum SudoAction {
     #[default]

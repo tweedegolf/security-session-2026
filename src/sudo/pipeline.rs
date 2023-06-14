@@ -1,10 +1,10 @@
 use std::process::exit;
 
-use sudo::cli::SudoOptions;
-use sudo::common::{Context, Error};
-use sudo::env::environment;
-use sudo::exec::ExitReason;
-use sudo::sudoers::{Authorization, DirChange, Policy, PreJudgementPolicy};
+use crate::cli::SudoOptions;
+use crate::common::{Context, Error};
+use crate::env::environment;
+use crate::exec::ExitReason;
+use crate::sudoers::{Authorization, DirChange, Policy, PreJudgementPolicy};
 
 pub trait PolicyPlugin {
     type PreJudgementPolicy: PreJudgementPolicy;
@@ -32,14 +32,14 @@ pub struct Pipeline<Policy: PolicyPlugin, Auth: AuthPlugin> {
 
 fn log_command_execution(context: &Context) {
     use std::ffi::OsStr;
-    let pwd = sudo::system::escape_os_str_lossy(
+    let pwd = crate::system::escape_os_str_lossy(
         std::env::current_dir()
             .as_ref()
             .map(|s| s.as_os_str())
             .unwrap_or_else(|_| OsStr::new("unknown")),
     );
     let user = context.target_user.name.escape_debug().collect::<String>();
-    sudo::log::auth_info!(
+    crate::log::auth_info!(
         "{} : PWD={} ; USER={} ; COMMAND={}",
         &context.current_user.name,
         pwd,
@@ -85,7 +85,7 @@ impl<Policy: PolicyPlugin, Auth: AuthPlugin> Pipeline<Policy, Auth> {
 
         // run command and return corresponding exit code
         log_command_execution(&context);
-        let (reason, emulate_default_handler) = sudo::exec::run_command(context, target_env)?;
+        let (reason, emulate_default_handler) = crate::exec::run_command(context, target_env)?;
 
         self.authenticator.cleanup();
 
@@ -95,7 +95,7 @@ impl<Policy: PolicyPlugin, Auth: AuthPlugin> Pipeline<Policy, Auth> {
         match reason {
             ExitReason::Code(code) => exit(code),
             ExitReason::Signal(signal) => {
-                sudo::system::kill(pid, signal)?;
+                crate::system::kill(pid, signal)?;
             }
         }
 
@@ -106,7 +106,7 @@ impl<Policy: PolicyPlugin, Auth: AuthPlugin> Pipeline<Policy, Auth> {
         &mut self,
         context: &mut Context,
         policy: &<Policy as PolicyPlugin>::Policy,
-    ) -> Result<(), sudo::common::Error> {
+    ) -> Result<(), crate::common::Error> {
         // see if the chdir flag is permitted
         match policy.chdir() {
             DirChange::Any => {}
