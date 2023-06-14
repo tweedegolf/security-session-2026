@@ -7,7 +7,7 @@ use std::{
     io,
     mem::MaybeUninit,
     os::{
-        fd::{AsRawFd, RawFd},
+        unix::io::{AsRawFd, RawFd},
         unix::net::UnixStream,
     },
     sync::{

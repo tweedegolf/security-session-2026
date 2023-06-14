@@ -1,4 +1,4 @@
-use std::{fs::File, io::Result, os::fd::AsRawFd};
+use std::{fs::File, io::Result, os::unix::io::AsRawFd};
 
 use crate::cutils::cerr;
 

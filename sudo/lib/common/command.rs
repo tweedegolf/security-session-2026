@@ -1,9 +1,10 @@
 use std::path::{Path, PathBuf};
 
 use super::{resolve::resolve_path, Error};
+use crate::system::escape_os_str_lossy;
 
 #[derive(Debug, Default)]
-#[cfg_attr(test, derive(PartialEq))]
+#[cfg_attr(test, derive(PartialEq, Eq))]
 pub struct CommandAndArguments {
     pub command: PathBuf,
     pub arguments: Vec<String>,
@@ -53,12 +54,24 @@ impl CommandAndArguments {
 
             // FIXME: we leak information here since we throw an error if a file does not exists
             if !is_qualified(&command) {
-                command =
-                    resolve_path(&command, path).ok_or_else(|| Error::InvalidCommand(command))?
+                command = resolve_path(&command, path).ok_or(Error::InvalidCommand(command))?
             };
         }
 
         Ok(CommandAndArguments { command, arguments })
+    }
+}
+
+impl std::fmt::Display for CommandAndArguments {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let cmd = escape_os_str_lossy(self.command.as_os_str());
+        let args = self
+            .arguments
+            .iter()
+            .map(|a| a.escape_default().collect::<String>())
+            .collect::<Vec<_>>()
+            .join(" ");
+        write!(f, "{} {}", cmd, args)
     }
 }
 

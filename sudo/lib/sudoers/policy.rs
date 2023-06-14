@@ -25,14 +25,14 @@ pub trait Policy {
 }
 
 #[must_use]
-#[cfg_attr(test, derive(Debug, PartialEq))]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 pub enum Authorization {
     Allowed { must_authenticate: bool },
     Forbidden,
 }
 
 #[must_use]
-#[cfg_attr(test, derive(Debug, PartialEq))]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 pub enum DirChange<'a> {
     Strict(Option<&'a Path>),
     Any,

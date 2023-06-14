@@ -1,6 +1,6 @@
 use std::{
     io,
-    os::fd::{AsRawFd, FromRawFd, OwnedFd},
+    os::unix::io::{AsRawFd, FromRawFd, OwnedFd},
     ptr::null_mut,
 };
 

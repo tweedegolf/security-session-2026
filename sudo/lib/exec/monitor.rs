@@ -1,7 +1,7 @@
 use std::{
     ffi::c_int,
     io,
-    os::fd::OwnedFd,
+    os::unix::io::OwnedFd,
     process::{exit, Child, Command},
     time::Duration,
 };
