@@ -1,5 +1,6 @@
 [package]
 name = "sudo-rs"
+description = "A memory safe implementation of sudo and su."
 version = "1.6.0-ubumpu"
 license = "Apache-2.0 OR MIT"
 edition = "2021"
