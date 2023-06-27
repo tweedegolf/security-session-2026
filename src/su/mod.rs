@@ -84,10 +84,11 @@ fn run(options: SuOptions) -> Result<(), Error> {
         context.is_login(),
     )?;
 
-    // run command and return corresponding exit code
-    let environment = context.environment.clone();
     let pid = context.process.pid;
 
+    let mut environment = context.environment.clone();
+    environment.extend(pam.env()?);
+    // run command and return corresponding exit code
     let (reason, emulate_default_handler) = crate::exec::run_command(context, environment)?;
 
     // closing the pam session is best effort, if any error occurs we cannot
@@ -119,11 +120,20 @@ pub fn main() {
             eprintln!("su-rs {VERSION}");
             std::process::exit(0);
         }
-        SuAction::Run => {
-            if let Err(error) = run(su_options) {
-                eprintln!("{error}");
+        SuAction::Run => match run(su_options) {
+            Err(Error::CommandNotFound(c)) => {
+                eprintln!("su: {}", Error::CommandNotFound(c));
+                std::process::exit(127);
+            }
+            Err(Error::InvalidCommand(c)) => {
+                eprintln!("su: {}", Error::InvalidCommand(c));
+                std::process::exit(126);
+            }
+            Err(e) => {
+                eprintln!("su: {e}");
                 std::process::exit(1);
             }
-        }
+            _ => {}
+        },
     };
 }
