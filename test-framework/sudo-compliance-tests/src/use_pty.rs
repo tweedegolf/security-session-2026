@@ -1,6 +1,9 @@
 use sudo_test::{Command, Env};
 
-use crate::{Result, SUDOERS_ALL_ALL_NOPASSWD};
+use crate::{
+    helpers::{self, PsAuxEntry},
+    Result, SUDOERS_ALL_ALL_NOPASSWD,
+};
 
 fn fixture() -> Result<Vec<PsAuxEntry>> {
     let env = Env([SUDOERS_ALL_ALL_NOPASSWD, "Defaults use_pty"]).build()?;
@@ -20,7 +23,7 @@ fn fixture() -> Result<Vec<PsAuxEntry>> {
 
     child.wait()?.assert_success()?;
 
-    let entries = parse_ps_aux(&ps_aux);
+    let entries = helpers::parse_ps_aux(&ps_aux);
 
     let mut sudo_related_processes = entries
         .into_iter()
@@ -131,81 +134,4 @@ fn pty_owner() -> Result<()> {
     assert_eq!(stdout.trim(), "root tty");
 
     Ok(())
-}
-
-#[test]
-fn stdin_pipe() -> Result<()> {
-    let env = Env([SUDOERS_ALL_ALL_NOPASSWD, "Defaults use_pty"]).build()?;
-
-    let stdout = Command::new("sh")
-        .args(["-c", "echo 'hello world' | sudo grep -o hello"])
-        .tty(true)
-        .output(&env)?
-        .stdout()?;
-
-    assert_eq!(stdout.trim(), "hello");
-
-    Ok(())
-}
-
-#[test]
-fn stdout_pipe() -> Result<()> {
-    let env = Env([SUDOERS_ALL_ALL_NOPASSWD, "Defaults use_pty"]).build()?;
-
-    let stdout = Command::new("sh")
-        .args(["-c", "sudo echo 'hello world' | grep -o hello"])
-        .tty(true)
-        .output(&env)?
-        .stdout()?;
-
-    assert_eq!(stdout.trim(), "hello");
-
-    Ok(())
-}
-
-#[test]
-fn stderr_pipe() -> Result<()> {
-    let env = Env([SUDOERS_ALL_ALL_NOPASSWD, "Defaults use_pty"]).build()?;
-
-    let output = Command::new("sh")
-        .args(["-c", "2>/tmp/stderr.txt sh -c '>&2 echo \"hello world\"'"])
-        .tty(true)
-        .output(&env)?;
-
-    assert!(output.stderr().is_empty());
-
-    let stdout = Command::new("cat")
-        .arg("/tmp/stderr.txt")
-        .output(&env)?
-        .stdout()?;
-
-    assert_eq!(stdout, "hello world");
-
-    Ok(())
-}
-
-fn parse_ps_aux(ps_aux: &str) -> Vec<PsAuxEntry> {
-    let mut entries = vec![];
-    for line in ps_aux.lines().skip(1 /* header */) {
-        let columns = line.split_ascii_whitespace().collect::<Vec<_>>();
-
-        let entry = PsAuxEntry {
-            command: columns[10..].join(" "),
-            pid: columns[1].parse().expect("invalid PID"),
-            process_state: columns[7].to_owned(),
-            tty: columns[6].to_owned(),
-        };
-
-        entries.push(entry);
-    }
-
-    entries
-}
-
-#[derive(Debug)]
-struct PsAuxEntry {
-    command: String,
-    pid: u32,
-    process_state: String,
-    tty: String,
 }
