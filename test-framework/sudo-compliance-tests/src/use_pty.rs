@@ -106,9 +106,8 @@ fn process_state() -> Result<()> {
 // FIXME: this is a temporary fix. We still need to figure out how to avoid these errors.
 fn filter_profile_errors(stdout: &str) -> String {
     stdout
-        .trim()
         .lines()
-        .filter(|line| !line.starts_with("LLVM Profile Warning"))
+        .filter(|line| !line.starts_with("LLVM Profile"))
         .collect::<Vec<_>>()
         .join("\r\n")
 }
@@ -126,7 +125,7 @@ fn terminal_is_restored() -> Result<()> {
 
     assert_contains!(stdout, "hello");
     let (before, after) = stdout.split_once("hello").unwrap();
-    assert_eq!(before.trim(), filter_profile_errors(after));
+    assert_eq!(before.trim(), filter_profile_errors(after).trim());
 
     Ok(())
 }
@@ -140,7 +139,84 @@ fn pty_owner() -> Result<()> {
         .tty(true)
         .output(&env)?
         .stdout()?;
-    assert_eq!(filter_profile_errors(&stdout), "root tty");
+    assert_eq!(filter_profile_errors(&stdout).trim(), "root tty");
 
     Ok(())
+}
+
+#[test]
+fn stdin_pipe() -> Result<()> {
+    let env = Env([SUDOERS_ALL_ALL_NOPASSWD, "Defaults use_pty"]).build()?;
+
+    let stdout = Command::new("sh")
+        .args(["-c", "echo 'hello world' | sudo grep -o hello"])
+        .tty(true)
+        .output(&env)?
+        .stdout()?;
+
+    assert_eq!(filter_profile_errors(&stdout).trim(), "hello");
+
+    Ok(())
+}
+
+#[test]
+fn stdout_pipe() -> Result<()> {
+    let env = Env([SUDOERS_ALL_ALL_NOPASSWD, "Defaults use_pty"]).build()?;
+
+    let stdout = Command::new("sh")
+        .args(["-c", "sudo echo 'hello world' | grep -o hello"])
+        .tty(true)
+        .output(&env)?
+        .stdout()?;
+
+    assert_eq!(filter_profile_errors(&stdout).trim(), "hello");
+
+    Ok(())
+}
+
+#[test]
+fn stderr_pipe() -> Result<()> {
+    let env = Env([SUDOERS_ALL_ALL_NOPASSWD, "Defaults use_pty"]).build()?;
+
+    let output = Command::new("sh")
+        .args(["-c", "2>/tmp/stderr.txt sh -c '>&2 echo \"hello world\"'"])
+        .tty(true)
+        .output(&env)?;
+
+    assert!(output.stderr().is_empty());
+
+    let stdout = Command::new("cat")
+        .arg("/tmp/stderr.txt")
+        .output(&env)?
+        .stdout()?;
+
+    assert_eq!(stdout, "hello world");
+
+    Ok(())
+}
+
+fn parse_ps_aux(ps_aux: &str) -> Vec<PsAuxEntry> {
+    let mut entries = vec![];
+    for line in ps_aux.lines().skip(1 /* header */) {
+        let columns = line.split_ascii_whitespace().collect::<Vec<_>>();
+
+        let entry = PsAuxEntry {
+            command: columns[10..].join(" "),
+            pid: columns[1].parse().expect("invalid PID"),
+            process_state: columns[7].to_owned(),
+            tty: columns[6].to_owned(),
+        };
+
+        entries.push(entry);
+    }
+
+    entries
+}
+
+#[derive(Debug)]
+struct PsAuxEntry {
+    command: String,
+    pid: u32,
+    process_state: String,
+    tty: String,
 }
