@@ -99,8 +99,6 @@ fn sudo_process() -> Result<(), Error> {
                     eprintln!("{}", help::USAGE_MSG);
                     std::process::exit(1);
                 } else {
-                    unstable_warning();
-
                     pipeline.run(options)
                 }
             }
