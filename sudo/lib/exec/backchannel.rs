@@ -3,7 +3,7 @@ use std::{
     io::{self, Read, Write},
     mem::size_of,
     os::{
-        fd::{AsRawFd, RawFd},
+        unix::io::{AsRawFd, RawFd},
         unix::{net::UnixStream, process::ExitStatusExt},
     },
     process::ExitStatus,

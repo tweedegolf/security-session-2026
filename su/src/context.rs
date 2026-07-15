@@ -74,7 +74,7 @@ impl SuContext {
             .as_ref()
             .cloned()
             .or_else(|| environment.get(&OsString::from("SHELL")).map(|v| v.into()))
-            .unwrap_or(user.shell.clone());
+            .unwrap_or_else(|| user.shell.clone());
 
         // pass command to shell
         let arguments = if let Some(command) = &options.command {

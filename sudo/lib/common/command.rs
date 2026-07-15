@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use super::{resolve::resolve_path, Error};
 
 #[derive(Debug, Default)]
-#[cfg_attr(test, derive(PartialEq))]
+#[cfg_attr(test, derive(PartialEq, Eq))]
 pub struct CommandAndArguments {
     pub command: PathBuf,
     pub arguments: Vec<String>,
@@ -53,8 +53,7 @@ impl CommandAndArguments {
 
             // FIXME: we leak information here since we throw an error if a file does not exists
             if !is_qualified(&command) {
-                command =
-                    resolve_path(&command, path).ok_or_else(|| Error::InvalidCommand(command))?
+                command = resolve_path(&command, path).ok_or(Error::InvalidCommand(command))?
             };
         }
 

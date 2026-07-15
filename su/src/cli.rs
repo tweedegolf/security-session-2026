@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Eq, PartialEq)]
 pub struct SuOptions {
     pub user: String,
     pub command: Option<String>,
@@ -31,7 +31,7 @@ impl Default for SuOptions {
     }
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum SuAction {
     Help,
     Version,
@@ -248,10 +248,7 @@ mod tests {
     use super::SuOptions;
 
     fn parse(args: &[&str]) -> SuOptions {
-        let mut args = args
-            .into_iter()
-            .map(|s| s.to_string())
-            .collect::<Vec<String>>();
+        let mut args = args.iter().map(|s| s.to_string()).collect::<Vec<String>>();
         args.insert(0, "/bin/su".to_string());
         SuOptions::parse_arguments(args).unwrap()
     }

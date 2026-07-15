@@ -2,7 +2,7 @@ use std::{
     collections::HashMap,
     hash::Hash,
     io,
-    os::fd::{AsRawFd, RawFd},
+    os::unix::io::{AsRawFd, RawFd},
 };
 
 use crate::cutils::cerr;

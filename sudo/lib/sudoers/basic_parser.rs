@@ -30,7 +30,7 @@ pub type Parsed<T> = Result<T, Status>;
 
 pub type Position = std::ops::Range<(usize, usize)>;
 
-#[cfg_attr(test, derive(Debug, PartialEq))]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 pub enum Status {
     Fatal(Position, String), // not recoverable; stream in inconsistent state
     Reject,                  // parsing failed by no input consumed

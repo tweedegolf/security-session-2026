@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 pub mod help;
 
-#[derive(Debug, Default, PartialEq, Clone)]
+#[derive(Debug, Default, PartialEq, Eq, Clone)]
 pub enum SudoAction {
     #[default]
     Help,
@@ -17,7 +17,7 @@ pub enum SudoAction {
     Edit(Vec<PathBuf>),
 }
 
-#[derive(Debug, Default, PartialEq, Clone)]
+#[derive(Debug, Default, PartialEq, Eq, Clone)]
 pub struct SudoOptions {
     pub background: bool,
     pub chroot: Option<PathBuf>,

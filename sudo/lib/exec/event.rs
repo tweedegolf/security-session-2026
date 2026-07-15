@@ -1,4 +1,4 @@
-use std::{io, ops::ControlFlow, os::fd::AsRawFd};
+use std::{io, ops::ControlFlow, os::unix::io::AsRawFd};
 
 use crate::system::{
     poll::PollSet,
