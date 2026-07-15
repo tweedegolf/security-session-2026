@@ -14,7 +14,7 @@ pub trait Policy {
         Authorization::Forbidden
     }
 
-    fn chdir(&self) -> DirChange {
+    fn chdir(&self) -> DirChange<'_> {
         DirChange::Strict(None)
     }
 
@@ -23,7 +23,7 @@ pub trait Policy {
 }
 
 #[must_use]
-#[cfg_attr(test, derive(Debug, PartialEq))]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 pub enum Authorization {
     Required,
     Passed,
@@ -31,7 +31,7 @@ pub enum Authorization {
 }
 
 #[must_use]
-#[cfg_attr(test, derive(Debug, PartialEq))]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 pub enum DirChange<'a> {
     Strict(Option<&'a Path>),
     Any,
@@ -58,7 +58,7 @@ impl Policy for Judgement {
         &self.settings.list["env_check"]
     }
 
-    fn chdir(&self) -> DirChange {
+    fn chdir(&self) -> DirChange<'_> {
         match self.flags.as_ref().expect("not authorized").cwd.as_ref() {
             None => DirChange::Strict(None),
             Some(super::ChDir::Any) => DirChange::Any,

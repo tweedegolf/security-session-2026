@@ -7,8 +7,8 @@ use sudo_common::{Context, Error};
 use sudo_env::environment;
 use sudoers::{Authorization, DirChange, Judgement, Policy, PreJudgementPolicy, Sudoers};
 
+#[macro_use]
 mod diagnostic;
-use diagnostic::diagnostic;
 mod pam;
 
 fn parse_sudoers() -> Result<Sudoers, Error> {

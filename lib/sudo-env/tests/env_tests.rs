@@ -73,7 +73,7 @@ fn parse_env_commands(input: &str) -> Vec<(&str, Environment)> {
         .collect()
 }
 
-fn create_test_context<'a>(sudo_options: &'a SudoOptions) -> Context {
+fn create_test_context(sudo_options: &SudoOptions) -> Context {
     let path = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".to_string();
     let command =
         CommandAndArguments::try_from_args(None, sudo_options.external_args.clone(), &path)
@@ -140,6 +140,7 @@ fn create_test_context<'a>(sudo_options: &'a SudoOptions) -> Context {
 }
 
 fn environment_to_set(environment: Environment) -> HashSet<String> {
+    use std::iter::FromIterator;
     HashSet::from_iter(
         environment
             .iter()
@@ -168,6 +169,7 @@ fn test_environment_variable_filtering() {
 
         assert!(
             diff.is_empty(),
+            "{}",
             "\"{cmd}\" results in an environment mismatch:\n{diff:#?}",
         );
     }

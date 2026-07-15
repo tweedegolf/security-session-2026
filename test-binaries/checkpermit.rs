@@ -146,7 +146,7 @@ fn main() {
                     ),
                     args.get(5)
                         .map(|x| GroupID(2347, Some(x.clone())))
-                        .unwrap_or_else(|| (GroupID(0, Some("root".to_owned()))))
+                        .unwrap_or_else(|| GroupID(0, Some("root".to_owned())))
                 ),
                 &args[2],
                 &args[3],

@@ -98,13 +98,13 @@ fn is_printable(input: &[u8]) -> bool {
 /// It contains white space or non-printable characters.
 /// It is longer than the value of PATH_MAX.
 fn is_safe_tz(value: &[u8]) -> bool {
-    let check_value = if value.starts_with(&[b':']) {
+    let check_value = if value.starts_with(b":") {
         &value[1..]
     } else {
         value
     };
 
-    if check_value.starts_with(&[b'/']) {
+    if check_value.starts_with(b"/") {
         if !PATH_ZONEINFO.is_empty() {
             if !check_value.starts_with(PATH_ZONEINFO.as_bytes())
                 || check_value.get(PATH_ZONEINFO.len()) != Some(&b'/')
@@ -175,6 +175,7 @@ pub fn get_target_environment(
 }
 
 #[cfg(test)]
+#[allow(clippy::bool_assert_comparison)]
 mod tests {
     use crate::environment::{is_safe_tz, should_keep, PATH_ZONEINFO};
     use std::{collections::HashSet, ffi::OsStr};
@@ -204,7 +205,7 @@ mod tests {
 
         let check_should_keep = |key: &str, value: &str, expected: bool| {
             assert_eq!(
-                should_keep(&OsStr::new(key), &OsStr::new(value), &config),
+                should_keep(OsStr::new(key), OsStr::new(value), &config),
                 expected,
             );
         };
@@ -230,7 +231,7 @@ mod tests {
             true
         );
         assert_eq!(
-            is_safe_tz(format!("/schaap/Europe/Amsterdam").as_bytes()),
+            is_safe_tz("/schaap/Europe/Amsterdam".to_string().as_bytes()),
             false
         );
         assert_eq!(

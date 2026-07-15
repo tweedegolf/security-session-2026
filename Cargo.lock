@@ -588,7 +588,7 @@ checksum = "73473c0e59e6d5812c5dfe2a064a6444949f089e20eec9a2e5506596494e4623"
 
 [[package]]
 name = "sudo"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "sudo-cli",
  "sudo-common",
@@ -602,7 +602,7 @@ dependencies = [
 
 [[package]]
 name = "sudo-cli"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "clap",
  "pretty_assertions",
@@ -610,7 +610,7 @@ dependencies = [
 
 [[package]]
 name = "sudo-common"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "libc",
  "sudo-cli",
@@ -621,18 +621,18 @@ dependencies = [
 
 [[package]]
 name = "sudo-cutils"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "sudo-defaults"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 
 [[package]]
 name = "sudo-env"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "sudo-cli",
  "sudo-common",
@@ -642,7 +642,7 @@ dependencies = [
 
 [[package]]
 name = "sudo-exec"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "signal-hook",
  "sudo-common",
@@ -652,7 +652,7 @@ dependencies = [
 
 [[package]]
 name = "sudo-log"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "env_logger",
  "log",
@@ -661,7 +661,7 @@ dependencies = [
 
 [[package]]
 name = "sudo-pam"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "libc",
  "sudo-cutils",
@@ -671,7 +671,7 @@ dependencies = [
 
 [[package]]
 name = "sudo-pam-sys"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "bindgen",
  "libc",
@@ -679,7 +679,7 @@ dependencies = [
 
 [[package]]
 name = "sudo-system"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "libc",
  "sudo-cutils",
@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "sudoers"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "digest",
  "glob",
@@ -758,7 +758,7 @@ dependencies = [
 
 [[package]]
 name = "test-binaries"
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 dependencies = [
  "libc",
  "sudo-system",

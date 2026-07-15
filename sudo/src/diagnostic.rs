@@ -49,5 +49,3 @@ macro_rules! diagnostic {
         eprintln!("sudo-rs: {}", format!($str));
     };
 }
-
-pub(crate) use diagnostic;

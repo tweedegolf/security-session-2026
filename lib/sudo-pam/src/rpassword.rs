@@ -14,7 +14,7 @@
 ///   (although much more robust than in the original code)
 ///
 use std::io::{self, Read};
-use std::os::fd::{AsFd, AsRawFd, RawFd};
+use std::os::unix::io::{AsFd, AsRawFd, RawFd};
 use std::{fs, iter, mem};
 
 use libc::{isatty, tcsetattr, termios, ECHO, ECHONL, TCSANOW};
@@ -77,8 +77,16 @@ fn read_unbuffered(source: &mut impl io::Read) -> io::Result<PamBuffer> {
 
     const EOL: u8 = 0x0A;
 
-    for (read_byte, dest) in iter::zip(source.bytes(), password.iter_mut()) {
-        match read_byte? {
+    for dest in password.iter_mut() {
+        let mut buf = [0];
+        let read_bytes = source.read(&mut buf)?;
+        if read_bytes == 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "end of password",
+            ));
+        }
+        match buf[0] {
             EOL => break,
             ch => *dest = ch,
         }

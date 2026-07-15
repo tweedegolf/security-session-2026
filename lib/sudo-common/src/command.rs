@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use crate::{resolve::resolve_path, Error};
 
 #[derive(Debug)]
-#[cfg_attr(test, derive(PartialEq))]
+#[cfg_attr(test, derive(Eq, PartialEq))]
 pub struct CommandAndArguments {
     pub command: PathBuf,
     pub arguments: Vec<String>,
@@ -40,15 +40,14 @@ impl CommandAndArguments {
             }
         } else {
             command = arguments
-                .get(0)
+                .first()
                 .ok_or_else(|| Error::InvalidCommand(PathBuf::new()))?
                 .into();
             arguments.remove(0);
 
             // resolve the binary if the path is not absolute
             if command.is_relative() {
-                command =
-                    resolve_path(&command, path).ok_or_else(|| Error::InvalidCommand(command))?
+                command = resolve_path(&command, path).ok_or(Error::InvalidCommand(command))?
             };
         }
 

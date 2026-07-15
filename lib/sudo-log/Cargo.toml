@@ -10,4 +10,4 @@ publish.workspace = true
 [dependencies]
 log.workspace = true
 syslog.workspace = true
-env_logger = { workspace = true, default-features = false }
+env_logger = { workspace = true }

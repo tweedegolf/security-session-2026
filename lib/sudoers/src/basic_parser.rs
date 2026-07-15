@@ -31,7 +31,7 @@ pub type Parsed<T> = Result<T, Status>;
 pub type Position = std::ops::Range<(usize, usize)>;
 
 #[derive(Debug, Clone)]
-#[cfg_attr(test, derive(PartialEq))]
+#[cfg_attr(test, derive(PartialEq, Eq))]
 pub enum Status {
     Fatal(Position, String), // not recoverable; stream in inconsistent state
     Reject,                  // parsing failed by no input consumed
@@ -276,7 +276,7 @@ impl<T: Parse> Parse for Option<T> {
 }
 
 /// Parsing method for lists of items separated by a given character; this adheres to the contract of the [Parse] trait.
-pub(crate) fn parse_list<T: Parse>(
+pub(crate) fn parse_list<T>(
     sep_by: char,
     max: usize,
     stream: &mut impl CharStream,
@@ -403,8 +403,12 @@ mod test {
         assert_eq!(input("hello\n   world\n"), vec![s("hello"), s("world")]);
         assert_eq!(input("hello\nworld  \n"), vec![s("hello"), s("world")]);
         assert_eq!(input("hello\nworld")[0..2], vec![s("hello"), s("world")]);
-        let Err(_) = input("hello\nworld")[2] else { panic!() };
-        let Err(_) = input("hello\nworld:\n")[2] else { panic!() };
+        let Err(_) = input("hello\nworld")[2] else {
+            panic!()
+        };
+        let Err(_) = input("hello\nworld:\n")[2] else {
+            panic!()
+        };
     }
     #[test]
     fn whitespace_test() {

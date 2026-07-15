@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 use clap::{error::Error, Parser};
+use std::convert::{TryFrom, TryInto};
 use std::{path::PathBuf, process::exit};
 
 const HELP_MSG: &str = "sudo - execute a command as another user
@@ -220,7 +221,7 @@ struct Cli {
     external_args: Vec<String>,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Eq, PartialEq)]
 pub struct SudoOptions {
     pub askpass: bool,
     pub background: bool,

@@ -1,3 +1,4 @@
+#![allow(unused)]
 use crate::ast_names::UserFriendly;
 use crate::basic_parser::*;
 use crate::tokens::*;
@@ -112,7 +113,6 @@ pub enum Sudo {
 /// identifier = name
 ///            | #<numerical id>
 /// ```
-
 impl Parse for Identifier {
     fn parse(stream: &mut impl CharStream) -> Parsed<Self> {
         if accept_if(|c| c == '#', stream).is_ok() {
@@ -134,7 +134,6 @@ impl Many for Identifier {}
 ///
 /// This computes the correct negation with multiple exclamation marks in the parsing stage so we
 /// are not bothered by it later.
-
 impl<T: Parse + UserFriendly> Parse for Qualified<T> {
     fn parse(stream: &mut impl CharStream) -> Parsed<Self> {
         if is_syntax('!', stream)? {
@@ -161,7 +160,6 @@ impl<T: Many> Many for Qualified<T> {
 }
 
 /// Helper function for parsing Meta<T> things where T is not a token
-
 fn parse_meta<T: Parse>(
     stream: &mut impl CharStream,
     embed: impl FnOnce(String) -> T,
@@ -178,7 +176,6 @@ fn parse_meta<T: Parse>(
 }
 
 /// Since Identifier is not a token, add the parser for Meta<Identifier>
-
 impl Parse for Meta<Identifier> {
     fn parse(stream: &mut impl CharStream) -> Parsed<Self> {
         parse_meta(stream, Identifier::Name)
@@ -284,7 +281,6 @@ impl Parse for MetaOrTag {
 /// ```text
 /// commandspec = [tag modifiers]*, command
 /// ```
-
 pub struct ProtoCommandSpec(Vec<Modifier>, Spec<Command>, Sha2);
 
 impl Parse for ProtoCommandSpec {
@@ -339,10 +335,11 @@ impl Parse for ProtoCommandSpec {
     }
 }
 
+impl Many for ProtoCommandSpec {}
+
 /// A manual implementation (instead of using Many) to chain Tag's together.
 impl Parse for Vec<CommandSpec> {
     fn parse(stream: &mut impl CharStream) -> Parsed<Self> {
-        impl Many for ProtoCommandSpec {}
         let cmdspecs = try_nonterminal::<Vec<ProtoCommandSpec>>(stream)?;
 
         let mut tag = Default::default();
@@ -365,7 +362,6 @@ impl Parse for Vec<CommandSpec> {
 /// ```text
 /// (host,runas,commandspec) = hostlist, "=", runas?, commandspec
 /// ```
-
 impl Parse for (SpecList<Hostname>, Option<RunAs>, Vec<CommandSpec>) {
     fn parse(stream: &mut impl CharStream) -> Parsed<Self> {
         let hosts = try_nonterminal(stream)?;
@@ -379,7 +375,6 @@ impl Parse for (SpecList<Hostname>, Option<RunAs>, Vec<CommandSpec>) {
 
 /// A hostname, runas specifier, commandspec combination can occur multiple times in a single
 /// sudoer line (seperated by ":")
-
 impl Many for (SpecList<Hostname>, Option<RunAs>, Vec<CommandSpec>) {
     const SEP: char = ':';
 }
@@ -388,7 +383,6 @@ impl Many for (SpecList<Hostname>, Option<RunAs>, Vec<CommandSpec>) {
 /// ```text
 /// permissionspec = userlist, (host, runas, commandspec), [ ":", (host, runas, commandspec) ]*
 /// ```
-
 #[cfg(test)]
 impl Parse for PermissionSpec {
     fn parse(stream: &mut impl CharStream) -> Parsed<Self> {
@@ -407,7 +401,6 @@ impl Parse for PermissionSpec {
 /// ```
 /// There is a syntactical ambiguity in the sudoer Directive and Permission specifications, so we
 /// have to parse them 'together' and do a delayed decision on which category we are in.
-
 impl Parse for Sudo {
     // note: original sudo would reject:
     //   "User_Alias, user machine = command"
@@ -464,7 +457,6 @@ impl Parse for Sudo {
 }
 
 /// Parse the include/include dir part that comes after the '#' or '@' prefix symbol
-
 fn parse_include(stream: &mut impl CharStream) -> Parsed<Sudo> {
     fn get_path(stream: &mut impl CharStream) -> Parsed<String> {
         if accept_if(|c| c == '"', stream).is_ok() {
@@ -506,7 +498,9 @@ fn get_directive(
     use crate::ast::Meta::*;
     use crate::ast::Qualified::*;
     use crate::ast::UserSpecifier::*;
-    let Allow(Only(User(Identifier::Name(keyword)))) = perhaps_keyword else { return reject() };
+    let Allow(Only(User(Identifier::Name(keyword)))) = perhaps_keyword else {
+        return reject();
+    };
 
     /// Parse an alias definition
     fn parse_alias<T: UserFriendly>(
@@ -683,7 +677,6 @@ impl Many for (String, ConfigValue) {}
 /// A bit of the hack to make semantic analysis easier: a CommandSpec has attributes, but most
 /// other elements that occur in a [crate::ast::Qualified] wrapper do not.
 /// The [Tagged] trait allows getting these tags (defaulting to `()`, i.e. no attributes)
-
 pub trait Tagged<U> {
     type Flags;
     fn into(&self) -> &Spec<U>;
@@ -693,7 +686,6 @@ pub trait Tagged<U> {
 pub const NO_TAG: &() = &();
 
 /// Default implementation
-
 impl<T> Tagged<T> for Spec<T> {
     type Flags = ();
     fn into(&self) -> &Spec<T> {
@@ -703,8 +695,8 @@ impl<T> Tagged<T> for Spec<T> {
         NO_TAG
     }
 }
+///
 /// Special implementation for [CommandSpec]
-
 impl Tagged<Command> for CommandSpec {
     type Flags = Tag;
     fn into(&self) -> &Spec<Command> {

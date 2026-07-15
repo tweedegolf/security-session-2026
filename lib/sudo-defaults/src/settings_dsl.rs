@@ -64,22 +64,22 @@ macro_rules! defaults {
         // because of the nature of radix and ranges, 'let mut result' is not always necessary, and
         // a radix of 10 can also not always be avoided (and for uniformity, I would also not avoid this
         // if this was hand-written code.
+        add_from!(Flag, bool);
+        add_from!(Integer, i128, negatable, |text| text.parse().ok());
+        add_from!(Text, &'static str, negatable);
+        add_from!(Text, Option<&'static str>, negatable);
+        add_from!(List, &'static [&'static str]);
+        add_from!(Enum, StrEnum<'static>, negatable);
+
         #[allow(unused_mut)]
         #[allow(clippy::from_str_radix_10)]
         pub fn sudo_default(var: &str) -> Option<SudoDefault> {
-            add_from!(Flag, bool);
-            add_from!(Integer, i128, negatable, |text| i128::from_str_radix(text, 10).ok());
-            add_from!(Text, &'static str, negatable);
-            add_from!(Text, Option<&'static str>, negatable);
-            add_from!(List, &'static [&'static str]);
-            add_from!(Enum, StrEnum<'static>, negatable);
-
             Some(
                 match var {
                     $(stringify!($name) => {
                           let restrict = optional![$({
                               let keys = &[$(stringify!($key)),*];
-                              |key: &'static str| StrEnum::new(key, keys).unwrap_or_else(|| unreachable!())
+                              move |key: &'static str| StrEnum::new(key, keys).unwrap_or_else(|| unreachable!())
                           })?];
                           let datum = restrict(sliceify!($value));
                           let mut result = tupleify!(datum$(, restrict($negate))?).into();

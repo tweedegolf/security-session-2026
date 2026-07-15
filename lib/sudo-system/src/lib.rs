@@ -2,8 +2,9 @@ use std::{
     ffi::{c_int, CString},
     fs::OpenOptions,
     io,
+    iter::FromIterator,
     mem::MaybeUninit,
-    os::fd::AsRawFd,
+    os::unix::io::AsRawFd,
     path::PathBuf,
     str::FromStr,
 };
@@ -79,7 +80,7 @@ pub fn getpgid(pid: ProcessId) -> ProcessId {
     unsafe { libc::getpgid(pid) }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct User {
     pub uid: UserId,
     pub gid: GroupId,
@@ -198,7 +199,7 @@ impl User {
 }
 
 #[derive(Debug, Clone)]
-#[cfg_attr(test, derive(PartialEq))]
+#[cfg_attr(test, derive(Eq, PartialEq))]
 pub struct Group {
     pub gid: GroupId,
     pub name: String,
@@ -425,7 +426,7 @@ fn read_proc_stat<T: FromStr>(pid: WithProcess, field_idx: isize) -> io::Result<
     let pidref = pid.to_proc_string();
 
     // read the data from the stat file for the process with the given pid
-    let path = PathBuf::from_iter(&["/proc", &pidref, "stat"]);
+    let path = PathBuf::from_iter(["/proc", &pidref, "stat"]);
     let proc_stat = std::fs::read(path)?;
 
     // first get the part of the stat file past the second argument, we then reverse

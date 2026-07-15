@@ -27,7 +27,7 @@ pub fn sha2(bits: u16, path: &std::path::Path) -> Box<[u8]> {
             256 => Box::new(sha2::Sha256::new()),
             384 => Box::new(sha2::Sha384::new()),
             512 => Box::new(sha2::Sha512::new()),
-            _ => panic!("SHA{bits} is not a valid hash"),
+            _ => panic!("SHA{} is not a valid hash", bits),
         },
         path,
     )
@@ -45,7 +45,7 @@ mod test {
         for bits in [224, 256, 384, 512] {
             let Sha2(valid) = parse_eval(
                 std::str::from_utf8(
-                    &Command::new(format!("/bin/sha{bits}sum"))
+                    &Command::new(format!("/bin/sha{}sum", bits))
                         .arg(file_to_check)
                         .output()
                         .unwrap()

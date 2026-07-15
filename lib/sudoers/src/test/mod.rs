@@ -86,7 +86,9 @@ fn parse_line(s: &str) -> Sudo {
 
 #[test]
 fn ambiguous_spec() {
-    let Sudo::Spec(_) = parse_eval::<ast::Sudo>("marc, User_Alias ALL = ALL") else { todo!() };
+    let Sudo::Spec(_) = parse_eval::<ast::Sudo>("marc, User_Alias ALL = ALL") else {
+        todo!()
+    };
 }
 
 #[test]
@@ -308,14 +310,11 @@ fn default_set_test() {
     ]);
     assert_eq!(
         settings.list["env_keep"],
-        ["FOO", "BAR"].into_iter().map(|x| x.to_string()).collect()
+        ["FOO", "BAR"].iter().map(|x| x.to_string()).collect()
     );
     assert_eq!(
         settings.list["env_check"],
-        ["FOO", "XYZZY"]
-            .into_iter()
-            .map(|x| x.to_string())
-            .collect()
+        ["FOO", "XYZZY"].iter().map(|x| x.to_string()).collect()
     );
     assert_eq!(
         settings.str_value["lecture_file"].as_deref(),
@@ -342,7 +341,7 @@ fn default_multi_test() {
     assert_eq!(settings.str_value["secure_path"].as_deref(), Some("/etc"));
     assert_eq!(
         settings.list["env_keep"],
-        ["FOO".to_string()].into_iter().collect()
+        vec![String::from("FOO")].into_iter().collect()
     );
 }
 
@@ -379,35 +378,67 @@ fn directive_test() {
 #[test]
 // the overloading of '#' causes a lot of issues
 fn hashsign_test() {
-    let Sudo::Spec(_) = parse_line("#42 ALL=ALL") else { panic!() };
-    let Sudo::Spec(_) = parse_line("ALL ALL=(#42) ALL") else { panic!() };
-    let Sudo::Spec(_) = parse_line("ALL ALL=(%#42) ALL") else { panic!() };
-    let Sudo::Spec(_) = parse_line("ALL ALL=(:#42) ALL") else { panic!() };
-    let Sudo::Decl(_) = parse_line("User_Alias FOO=#42, %#0, #3") else { panic!() };
-    let Sudo::LineComment = parse_line("") else { panic!() };
-    let Sudo::LineComment = parse_line("#this is a comment") else { panic!() };
-    let Sudo::Include(_) = parse_line("#include foo") else { panic!() };
-    let Sudo::IncludeDir(_) = parse_line("#includedir foo") else { panic!() };
-    let Sudo::Include(x) = parse_line("#include \"foo bar\"") else { panic!() };
+    let Sudo::Spec(_) = parse_line("#42 ALL=ALL") else {
+        panic!()
+    };
+    let Sudo::Spec(_) = parse_line("ALL ALL=(#42) ALL") else {
+        panic!()
+    };
+    let Sudo::Spec(_) = parse_line("ALL ALL=(%#42) ALL") else {
+        panic!()
+    };
+    let Sudo::Spec(_) = parse_line("ALL ALL=(:#42) ALL") else {
+        panic!()
+    };
+    let Sudo::Decl(_) = parse_line("User_Alias FOO=#42, %#0, #3") else {
+        panic!()
+    };
+    let Sudo::LineComment = parse_line("") else {
+        panic!()
+    };
+    let Sudo::LineComment = parse_line("#this is a comment") else {
+        panic!()
+    };
+    let Sudo::Include(_) = parse_line("#include foo") else {
+        panic!()
+    };
+    let Sudo::IncludeDir(_) = parse_line("#includedir foo") else {
+        panic!()
+    };
+    let Sudo::Include(x) = parse_line("#include \"foo bar\"") else {
+        panic!()
+    };
     assert_eq!(x, "foo bar");
     // this is fine
-    let Sudo::LineComment = parse_line("#inlcudedir foo") else { panic!() };
-    let Sudo::Include(_) = parse_line("@include foo") else { panic!() };
-    let Sudo::IncludeDir(_) = parse_line("@includedir foo") else { panic!() };
-    let Sudo::Include(x) = parse_line("@include \"foo bar\"") else { panic!() };
+    let Sudo::LineComment = parse_line("#inlcudedir foo") else {
+        panic!()
+    };
+    let Sudo::Include(_) = parse_line("@include foo") else {
+        panic!()
+    };
+    let Sudo::IncludeDir(_) = parse_line("@includedir foo") else {
+        panic!()
+    };
+    let Sudo::Include(x) = parse_line("@include \"foo bar\"") else {
+        panic!()
+    };
     assert_eq!(x, "foo bar");
 }
 
 #[test]
 #[should_panic]
 fn hashsign_error() {
-    let Sudo::Include(_) = parse_line("#include foo bar") else { todo!() };
+    let Sudo::Include(_) = parse_line("#include foo bar") else {
+        todo!()
+    };
 }
 
 #[test]
 #[should_panic]
 fn include_regression() {
-    let Sudo::Include(_) = parse_line("#4,#include foo") else { todo!() };
+    let Sudo::Include(_) = parse_line("#4,#include foo") else {
+        todo!()
+    };
 }
 
 #[test]
@@ -432,7 +463,9 @@ fn test_topo_sort(n: usize) {
         let mut seen = HashSet::new();
         for Def(id, defns) in order.iter().map(|&i| &table[i]) {
             if defns.iter().any(|spec| {
-                let Qualified::Allow(Meta::Alias(id2)) = spec else { return false };
+                let Qualified::Allow(Meta::Alias(id2)) = spec else {
+                    return false;
+                };
                 !seen.contains(id2)
             }) {
                 panic!("forward reference encountered after sorting");
@@ -509,7 +542,9 @@ fn fuzz_topo_sort(siz: usize) {
         let mut seen = HashSet::new();
         for Def(id, defns) in order.iter().map(|&i| &table[i]) {
             if defns.iter().any(|spec| {
-                let Qualified::Allow(Meta::Alias(id2)) = spec else { return false };
+                let Qualified::Allow(Meta::Alias(id2)) = spec else {
+                    return false;
+                };
                 !seen.contains(id2)
             }) {
                 panic!("forward reference encountered after sorting");

@@ -17,9 +17,10 @@ members = [
 default-members = ["sudo"]
 
 [workspace.package]
-version = "0.1.0-alpha.1"
+version = "1.3.1-deviant"
 license = "Apache-2.0 OR MIT"
-edition = "2021"
+edition = "2018"
+rust-version = "1.65"
 repository = "https://github.com/memorysafety/sudo-rs"
 homepage = "https://github.com/memorysafety/sudo-rs"
 publish = true
@@ -43,17 +44,17 @@ tempfile = "3.5.0"
 # Build time dependencies
 bindgen = "0.63.0"
 
-sudo-cli = { version = "0.1.0-alpha.1", path = "./lib/sudo-cli" }
-sudo-env = { version = "0.1.0-alpha.1", path = "./lib/sudo-env" }
-sudo-pam = { version = "0.1.0-alpha.1", path = "./lib/sudo-pam" }
-sudo-system = { version = "0.1.0-alpha.1", path = "./lib/sudo-system" }
-sudo-pam-sys = { version = "0.1.0-alpha.1", path = "./lib/sudo-pam-sys" }
-sudo-cutils = { version = "0.1.0-alpha.1", path = "./lib/sudo-cutils" }
-sudo-common = { version = "0.1.0-alpha.1", path = "./lib/sudo-common" }
-sudo-defaults = { version = "0.1.0-alpha.1", path = "./lib/sudo-defaults" }
-sudo-exec = { version = "0.1.0-alpha.1", path = "./lib/sudo-exec" }
-sudo-log = { version = "0.1.0-alpha.1", path = "./lib/sudo-log" }
-sudoers = { version = "0.1.0-alpha.1", path = "./lib/sudoers" }
+sudo-cli = { version = "1.3.1-deviant", path = "./lib/sudo-cli" }
+sudo-env = { version = "1.3.1-deviant", path = "./lib/sudo-env" }
+sudo-pam = { version = "1.3.1-deviant", path = "./lib/sudo-pam" }
+sudo-system = { version = "1.3.1-deviant", path = "./lib/sudo-system" }
+sudo-pam-sys = { version = "1.3.1-deviant", path = "./lib/sudo-pam-sys" }
+sudo-cutils = { version = "1.3.1-deviant", path = "./lib/sudo-cutils" }
+sudo-common = { version = "1.3.1-deviant", path = "./lib/sudo-common" }
+sudo-defaults = { version = "1.3.1-deviant", path = "./lib/sudo-defaults" }
+sudo-exec = { version = "1.3.1-deviant", path = "./lib/sudo-exec" }
+sudo-log = { version = "1.3.1-deviant", path = "./lib/sudo-log" }
+sudoers = { version = "1.3.1-deviant", path = "./lib/sudoers" }
 
 [profile.release]
 strip = "debuginfo"

@@ -35,9 +35,12 @@ pub struct SessionRecordFile<'u, IO> {
 }
 
 impl<'u> SessionRecordFile<'u, File> {
-    const BASE_PATH: &str = "/var/run/sudo-rs/ts";
+    const BASE_PATH: &'static str = "/var/run/sudo-rs/ts";
 
-    pub fn open_for_user(user: &'u str, timeout: Duration) -> io::Result<SessionRecordFile<File>> {
+    pub fn open_for_user(
+        user: &'u str,
+        timeout: Duration,
+    ) -> io::Result<SessionRecordFile<'u, File>> {
         let mut path = PathBuf::from(Self::BASE_PATH);
         path.push(user);
         SessionRecordFile::new(user, secure_open_cookie_file(&path)?, timeout)
@@ -54,7 +57,11 @@ impl<'u, IO: Read + Write + Seek + SetLength + Lockable> SessionRecordFile<'u, I
     /// Create a new SessionRecordFile from the given i/o stream.
     /// Timestamps in this file are considered valid if they were created or
     /// updated at most `timeout` time ago.
-    pub fn new(for_user: &'u str, io: IO, timeout: Duration) -> io::Result<SessionRecordFile<IO>> {
+    pub fn new(
+        for_user: &'u str,
+        io: IO,
+        timeout: Duration,
+    ) -> io::Result<SessionRecordFile<'u, IO>> {
         let mut session_records = SessionRecordFile {
             io,
             timeout,

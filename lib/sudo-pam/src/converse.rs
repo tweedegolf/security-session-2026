@@ -138,7 +138,7 @@ pub struct CLIConverser {
 use rpassword::Terminal;
 
 impl CLIConverser {
-    fn open(&self) -> std::io::Result<Terminal> {
+    fn open(&self) -> std::io::Result<Terminal<'_>> {
         if self.use_stdin {
             Terminal::open_stdie()
         } else {
@@ -289,7 +289,7 @@ mod test {
         }
 
         fn handle_error(&self, msg: &str) -> PamResult<()> {
-            panic!("{msg}")
+            panic!("{}", msg)
         }
 
         fn handle_info(&self, _msg: &str) -> PamResult<()> {

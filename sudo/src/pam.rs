@@ -46,7 +46,7 @@ fn determine_record_scope(context: &Context) -> Option<RecordScope> {
 fn determine_auth_status(
     record_for: Option<RecordScope>,
     context: &Context,
-) -> (bool, Option<SessionRecordFile<File>>) {
+) -> (bool, Option<SessionRecordFile<'_, File>>) {
     if let Some(record_for) = record_for {
         match SessionRecordFile::open_for_user(&context.current_user.name, Duration::minutes(15)) {
             Ok(mut sr) => {

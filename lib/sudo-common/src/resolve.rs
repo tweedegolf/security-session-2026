@@ -28,7 +28,7 @@ impl<'a, T: FromStr> NameOrId<'a, T> {
 }
 
 pub(crate) fn resolve_current_user() -> Result<User, Error> {
-    User::real()?.ok_or(Error::UserNotFound("current user".to_string()))
+    User::real()?.ok_or_else(|| Error::UserNotFound("current user".to_string()))
 }
 
 type Shell = Option<PathBuf>;
@@ -158,13 +158,7 @@ pub(crate) fn resolve_path(command: &Path, path: &str) -> Option<PathBuf> {
                 env::current_dir()
                     .ok()
                     .map(|dir| dir.join(command))
-                    .and_then(|path| {
-                        if is_valid_executable(&path) {
-                            Some(path)
-                        } else {
-                            None
-                        }
-                    })
+                    .filter(is_valid_executable)
             } else {
                 None
             }

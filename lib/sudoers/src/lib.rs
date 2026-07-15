@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![allow(unused_parens)]
 
 //! Code that checks (and in the future: lists) permissions in the sudoers file
 
@@ -101,20 +102,18 @@ pub(crate) struct AliasTable {
 }
 
 /// A vector with a list defining the order in which it needs to be processed
-
 type VecOrd<T> = (Vec<usize>, Vec<T>);
 
 fn elems<T>(vec: &VecOrd<T>) -> impl Iterator<Item = &T> {
-    vec.0.iter().map(|&i| &vec.1[i])
+    vec.0.iter().map(move |&i| &vec.1[i])
 }
 
+// This code is structure to allow easily reading the 'happy path'; i.e. as soon as something
+// doesn't match, we escape using the '?' mechanism.
 /// Check if the user `am_user` is allowed to run `cmdline` on machine `on_host` as the requested
 /// user/group. Not that in the sudoers file, later permissions override earlier restrictions.
 /// The `cmdline` argument should already be ready to essentially feed to an exec() call; or be
 /// a special command like 'sudoedit'.
-
-// This code is structure to allow easily reading the 'happy path'; i.e. as soon as something
-// doesn't match, we escape using the '?' mechanism.
 fn check_permission<User: UnixUser + PartialEq<User>, Group: UnixGroup>(
     Sudoers { rules, aliases, .. }: &Sudoers,
     am_user: &User,
@@ -168,7 +167,6 @@ fn check_permission<User: UnixUser + PartialEq<User>, Group: UnixGroup>(
 /// Find an item matching a certain predicate in an collection (optionally attributed) list of
 /// identifiers; identifiers can be directly identifying, wildcards, and can either be positive or
 /// negative (i.e. preceeded by an even number of exclamation marks in the sudoers file)
-
 fn find_item<'a, Predicate, Iter, T, Permit: Tagged<T> + 'a>(
     items: Iter,
     matches: &Predicate,
@@ -239,7 +237,6 @@ fn match_command<'a>((cmd, args): (&'a Path, &'a str)) -> (impl Fn(&Command) -> 
 
 /// Find all the aliases that a object is a member of; this requires [sanitize_alias_table] to have run first;
 /// I.e. this function should not be "pub".
-
 fn get_aliases<Predicate, T>(table: &VecOrd<Def<T>>, pred: &Predicate) -> HashSet<String>
 where
     Predicate: Fn(&T) -> bool,
@@ -255,7 +252,6 @@ where
 }
 
 /// Code to map an ast::Identifier to the UnixUser trait
-
 fn match_identifier(user: &impl UnixUser, ident: &ast::Identifier) -> bool {
     match ident {
         Identifier::Name(name) => user.has_name(name),
@@ -313,123 +309,123 @@ impl Default for Settings {
     }
 }
 
-/// Process a sudoers-parsing file into a workable AST
-fn analyze(sudoers: impl IntoIterator<Item = basic_parser::Parsed<Sudo>>) -> (Sudoers, Vec<Error>) {
-    use ConfigValue::*;
-    use Directive::*;
-
-    let mut result: Sudoers = Default::default();
-
-    impl Sudoers {
-        fn include(&mut self, path: &Path, diagnostics: &mut Vec<Error>, count: &mut u8) {
-            if *count >= INCLUDE_LIMIT {
-                diagnostics.push(Error(
-                    None,
-                    format!("include file limit reached opening `{}'", path.display()),
-                ))
-            } else if let Ok(subsudoer) = read_sudoers(path) {
-                *count += 1;
-                self.process(subsudoer, diagnostics, count)
-            } else {
-                diagnostics.push(Error(
-                    None,
-                    format!("cannot open sudoers file `{}'", path.display()),
-                ))
-            }
+impl Sudoers {
+    fn include(&mut self, path: &Path, diagnostics: &mut Vec<Error>, count: &mut u8) {
+        if *count >= INCLUDE_LIMIT {
+            diagnostics.push(Error(
+                None,
+                format!("include file limit reached opening `{}'", path.display()),
+            ))
+        } else if let Ok(subsudoer) = read_sudoers(path) {
+            *count += 1;
+            self.process(subsudoer, diagnostics, count)
+        } else {
+            diagnostics.push(Error(
+                None,
+                format!("cannot open sudoers file `{}'", path.display()),
+            ))
         }
+    }
 
-        fn process(
-            &mut self,
-            sudoers: impl IntoIterator<Item = basic_parser::Parsed<Sudo>>,
-            diagnostics: &mut Vec<Error>,
-            safety_count: &mut u8,
-        ) {
-            for item in sudoers {
-                match item {
-                    Ok(line) => match line {
-                        Sudo::LineComment => {}
+    fn process(
+        &mut self,
+        sudoers: impl IntoIterator<Item = basic_parser::Parsed<Sudo>>,
+        diagnostics: &mut Vec<Error>,
+        safety_count: &mut u8,
+    ) {
+        use Directive::*;
 
-                        Sudo::Spec(permission) => self.rules.push(permission),
+        for item in sudoers {
+            match item {
+                Ok(line) => match line {
+                    Sudo::LineComment => {}
 
-                        Sudo::Decl(UserAlias(def)) => self.aliases.user.1.push(def),
-                        Sudo::Decl(HostAlias(def)) => self.aliases.host.1.push(def),
-                        Sudo::Decl(CmndAlias(def)) => self.aliases.cmnd.1.push(def),
-                        Sudo::Decl(RunasAlias(def)) => self.aliases.runas.1.push(def),
+                    Sudo::Spec(permission) => self.rules.push(permission),
 
-                        Sudo::Decl(Defaults(params)) => {
-                            for (name, value) in params {
-                                self.set_default(name, value)
-                            }
+                    Sudo::Decl(UserAlias(def)) => self.aliases.user.1.push(def),
+                    Sudo::Decl(HostAlias(def)) => self.aliases.host.1.push(def),
+                    Sudo::Decl(CmndAlias(def)) => self.aliases.cmnd.1.push(def),
+                    Sudo::Decl(RunasAlias(def)) => self.aliases.runas.1.push(def),
+
+                    Sudo::Decl(Defaults(params)) => {
+                        for (name, value) in params {
+                            self.set_default(name, value)
                         }
+                    }
 
-                        Sudo::Include(path) => {
-                            self.include(path.as_ref(), diagnostics, safety_count)
-                        }
+                    Sudo::Include(path) => self.include(path.as_ref(), diagnostics, safety_count),
 
-                        Sudo::IncludeDir(path) => {
-                            let Ok(files) = std::fs::read_dir(&path) else {
-                                diagnostics.push(Error(None, format!("cannot open sudoers file {path}")));
+                    Sudo::IncludeDir(path) => {
+                        let Ok(files) = std::fs::read_dir(&path) else {
+                                diagnostics
+                                    .push(Error(None, format!("cannot open sudoers file {path}")));
                                 continue;
                             };
-                            let mut safe_files = files
-                                .filter_map(|direntry| {
-                                    let path = direntry.ok()?.path();
-                                    let text = path.to_str()?;
-                                    if text.ends_with('~') || text.contains('.') {
-                                        None
-                                    } else {
-                                        Some(path)
-                                    }
-                                })
-                                .collect::<Vec<_>>();
-                            safe_files.sort();
-                            for file in safe_files {
-                                self.include(file.as_ref(), diagnostics, safety_count)
-                            }
-                        }
-                    },
-
-                    Err(basic_parser::Status::Fatal(pos, error)) => {
-                        diagnostics.push(Error(Some(pos), error))
-                    }
-                    Err(_) => panic!("internal parser error"),
-                }
-            }
-        }
-
-        fn set_default(&mut self, name: String, value: ConfigValue) {
-            match value {
-                Flag(value) => {
-                    if value {
-                        self.settings.flags.insert(name);
-                    } else {
-                        self.settings.flags.remove(&name);
-                    }
-                }
-                List(mode, values) => {
-                    let slot: &mut _ = self.settings.list.entry(name).or_default();
-                    match mode {
-                        Mode::Set => *slot = values.into_iter().collect(),
-                        Mode::Add => slot.extend(values),
-                        Mode::Del => {
-                            for key in values {
-                                slot.remove(&key);
-                            }
+                        let mut safe_files = files
+                            .filter_map(|direntry| {
+                                let path = direntry.ok()?.path();
+                                let text = path.to_str()?;
+                                if text.ends_with('~') || text.contains('.') {
+                                    None
+                                } else {
+                                    Some(path)
+                                }
+                            })
+                            .collect::<Vec<_>>();
+                        safe_files.sort();
+                        for file in safe_files {
+                            self.include(file.as_ref(), diagnostics, safety_count)
                         }
                     }
+                },
+
+                Err(basic_parser::Status::Fatal(pos, error)) => {
+                    diagnostics.push(Error(Some(pos), error))
                 }
-                Text(value) => {
-                    self.settings.str_value.insert(name, value);
-                }
-                Enum(value) => {
-                    self.settings.enum_value.insert(name, value);
-                }
-                Num(value) => {
-                    self.settings.int_value.insert(name, value);
-                }
+                Err(_) => panic!("internal parser error"),
             }
         }
     }
+
+    fn set_default(&mut self, name: String, value: ConfigValue) {
+        use ConfigValue::*;
+
+        match value {
+            Flag(value) => {
+                if value {
+                    self.settings.flags.insert(name);
+                } else {
+                    self.settings.flags.remove(&name);
+                }
+            }
+            List(mode, values) => {
+                let slot: &mut _ = self.settings.list.entry(name).or_default();
+                match mode {
+                    Mode::Set => *slot = values.into_iter().collect(),
+                    Mode::Add => slot.extend(values),
+                    Mode::Del => {
+                        for key in values {
+                            slot.remove(&key);
+                        }
+                    }
+                }
+            }
+            Text(value) => {
+                self.settings.str_value.insert(name, value);
+            }
+            Enum(value) => {
+                self.settings.enum_value.insert(name, value);
+            }
+            Num(value) => {
+                self.settings.int_value.insert(name, value);
+            }
+        }
+    }
+}
+
+/// Process a sudoers-parsing file into a workable AST
+fn analyze(sudoers: impl IntoIterator<Item = basic_parser::Parsed<Sudo>>) -> (Sudoers, Vec<Error>) {
+    let mut result: Sudoers = Default::default();
 
     let mut diagnostics = vec![];
     result.process(sudoers, &mut diagnostics, &mut 0);
@@ -446,7 +442,6 @@ fn analyze(sudoers: impl IntoIterator<Item = basic_parser::Parsed<Sudo>>) -> (Su
 /// Alias definition inin a Sudoers file can come in any order; and aliases can refer to other aliases, etc.
 /// It is much easier if they are presented in a "definitional order" (i.e. aliases that use other aliases occur later)
 /// At the same time, this is a good place to detect problems in the aliases, such as unknown aliases and cycles.
-
 fn sanitize_alias_table<T>(table: &Vec<Def<T>>, diagnostics: &mut Vec<Error>) -> Vec<usize> {
     fn remqualify<U>(item: &Qualified<U>) -> &U {
         match item {
@@ -472,8 +467,11 @@ fn sanitize_alias_table<T>(table: &Vec<Def<T>>, diagnostics: &mut Vec<Error>) ->
             if self.seen.insert(pos) {
                 let Def(_, members) = &self.table[pos];
                 for elem in members {
-                    let Meta::Alias(name) = remqualify(elem) else { break };
-                    let Some(dependency) = self.table.iter().position(|Def(id,_)| id==name) else {
+                    let Meta::Alias(name) = remqualify(elem) else {
+                        break;
+                    };
+                    let Some(dependency) = self.table.iter().position(|Def(id, _)| id == name)
+                    else {
                         self.complain(format!("undefined alias: `{name}'"));
                         continue;
                     };
