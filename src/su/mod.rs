@@ -8,7 +8,7 @@ use std::{env, process};
 
 use cli::{SuAction, SuOptions};
 use context::SuContext;
-use help::{long_help_message, USAGE_MSG};
+use help::{USAGE_MSG, long_help_message};
 
 mod cli;
 mod context;

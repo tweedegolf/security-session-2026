@@ -1,5 +1,5 @@
 use std::{
-    collections::{hash_map::Entry, HashSet},
+    collections::{HashSet, hash_map::Entry},
     ffi::{OsStr, OsString},
     os::unix::prelude::OsStrExt,
 };
@@ -126,13 +126,13 @@ fn is_printable(input: &[u8]) -> bool {
 /// It contains white space or non-printable characters.
 /// It is longer than the value of PATH_MAX.
 fn is_safe_tz(value: &[u8]) -> bool {
-    let check_value = if value.starts_with(&[b':']) {
+    let check_value = if value.starts_with(b":") {
         &value[1..]
     } else {
         value
     };
 
-    if check_value.starts_with(&[b'/']) {
+    if check_value.starts_with(b"/") {
         if !PATH_ZONEINFO.is_empty() {
             if !check_value.starts_with(PATH_ZONEINFO.as_bytes())
                 || check_value.get(PATH_ZONEINFO.len()) != Some(&b'/')
@@ -215,7 +215,7 @@ pub fn get_target_environment(
 
 #[cfg(test)]
 mod tests {
-    use super::{is_safe_tz, should_keep, PATH_ZONEINFO};
+    use super::{PATH_ZONEINFO, is_safe_tz, should_keep};
     use crate::sudoers::Policy;
     use std::{collections::HashSet, ffi::OsStr};
 

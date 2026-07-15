@@ -1,11 +1,11 @@
 use crate::cli::{SudoAction, SudoOptions};
-use crate::system::{hostname, Group, Process, User};
+use crate::system::{Group, Process, User, hostname};
 use std::path::PathBuf;
 
 use super::{
+    Error,
     command::CommandAndArguments,
     resolve::{resolve_current_user, resolve_launch_and_shell, resolve_target_user_and_group},
-    Error,
 };
 
 #[derive(Debug)]

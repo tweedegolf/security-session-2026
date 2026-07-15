@@ -44,10 +44,7 @@ impl CommandAndArguments {
                 arguments = vec!["-c".to_string(), escaped(arguments)]
             }
         } else {
-            command = arguments
-                .get(0)
-                .map(|s| s.into())
-                .unwrap_or_else(PathBuf::new);
+            command = arguments.first().map(|s| s.into()).unwrap_or_default();
             arguments.remove(0);
 
             // resolve the command, remembering errors (but not propagating them)
@@ -89,7 +86,7 @@ impl std::fmt::Display for CommandAndArguments {
 
 #[cfg(test)]
 mod test {
-    use super::{escaped, CommandAndArguments};
+    use super::{CommandAndArguments, escaped};
 
     #[test]
     fn test_escaped() {

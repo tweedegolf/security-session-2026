@@ -81,33 +81,33 @@ pub const PAM_UPDATE_AUTHTOK: u32 = 8192;
 pub const PAM_DATA_REPLACE: u32 = 536870912;
 pub const PAM_MODUTIL_NGROUPS: u32 = 64;
 pub type pam_handle_t = u8;
-extern "C" {
+unsafe extern "C" {
     pub fn pam_set_item(
         pamh: *mut pam_handle_t,
         item_type: libc::c_int,
         item: *const libc::c_void,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_get_item(
         pamh: *const pam_handle_t,
         item_type: libc::c_int,
         item: *mut *const libc::c_void,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_strerror(pamh: *mut pam_handle_t, errnum: libc::c_int) -> *const libc::c_char;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_putenv(pamh: *mut pam_handle_t, name_value: *const libc::c_char) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_getenv(pamh: *mut pam_handle_t, name: *const libc::c_char) -> *const libc::c_char;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_getenvlist(pamh: *mut pam_handle_t) -> *mut *mut libc::c_char;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_fail_delay(pamh: *mut pam_handle_t, musec_delay: libc::c_uint) -> libc::c_int;
 }
 #[repr(C)]
@@ -240,7 +240,7 @@ fn bindgen_test_layout_pam_conv() {
         )
     );
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_start(
         service_name: *const libc::c_char,
         user: *const libc::c_char,
@@ -248,7 +248,7 @@ extern "C" {
         pamh: *mut *mut pam_handle_t,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_start_confdir(
         service_name: *const libc::c_char,
         user: *const libc::c_char,
@@ -257,25 +257,25 @@ extern "C" {
         pamh: *mut *mut pam_handle_t,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_end(pamh: *mut pam_handle_t, pam_status: libc::c_int) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_authenticate(pamh: *mut pam_handle_t, flags: libc::c_int) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_setcred(pamh: *mut pam_handle_t, flags: libc::c_int) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_acct_mgmt(pamh: *mut pam_handle_t, flags: libc::c_int) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_open_session(pamh: *mut pam_handle_t, flags: libc::c_int) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_close_session(pamh: *mut pam_handle_t, flags: libc::c_int) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_chauthtok(pamh: *mut pam_handle_t, flags: libc::c_int) -> libc::c_int;
 }
 pub type __uid_t = libc::c_uint;
@@ -283,7 +283,7 @@ pub type __gid_t = libc::c_uint;
 pub type gid_t = __gid_t;
 pub type uid_t = __uid_t;
 pub type va_list = __builtin_va_list;
-extern "C" {
+unsafe extern "C" {
     pub fn pam_vsyslog(
         pamh: *const pam_handle_t,
         priority: libc::c_int,
@@ -291,7 +291,7 @@ extern "C" {
         args: *mut __va_list_tag,
     );
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_syslog(
         pamh: *const pam_handle_t,
         priority: libc::c_int,
@@ -299,7 +299,7 @@ extern "C" {
         ...
     );
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_vprompt(
         pamh: *mut pam_handle_t,
         style: libc::c_int,
@@ -308,7 +308,7 @@ extern "C" {
         args: *mut __va_list_tag,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_prompt(
         pamh: *mut pam_handle_t,
         style: libc::c_int,
@@ -317,7 +317,7 @@ extern "C" {
         ...
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_get_authtok(
         pamh: *mut pam_handle_t,
         item: libc::c_int,
@@ -325,30 +325,30 @@ extern "C" {
         prompt: *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_get_authtok_noverify(
         pamh: *mut pam_handle_t,
         authtok: *mut *const libc::c_char,
         prompt: *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_get_authtok_verify(
         pamh: *mut pam_handle_t,
         authtok: *mut *const libc::c_char,
         prompt: *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_misc_paste_env(
         pamh: *mut pam_handle_t,
         user_env: *const *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_misc_drop_env(env: *mut *mut libc::c_char) -> *mut *mut libc::c_char;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_misc_setenv(
         pamh: *mut pam_handle_t,
         name: *const libc::c_char,
@@ -356,7 +356,7 @@ extern "C" {
         readonly: libc::c_int,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_set_data(
         pamh: *mut pam_handle_t,
         module_data_name: *const libc::c_char,
@@ -370,21 +370,21 @@ extern "C" {
         >,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_get_data(
         pamh: *const pam_handle_t,
         module_data_name: *const libc::c_char,
         data: *mut *const libc::c_void,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_get_user(
         pamh: *mut pam_handle_t,
         user: *mut *const libc::c_char,
         prompt: *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_sm_authenticate(
         pamh: *mut pam_handle_t,
         flags: libc::c_int,
@@ -392,7 +392,7 @@ extern "C" {
         argv: *mut *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_sm_setcred(
         pamh: *mut pam_handle_t,
         flags: libc::c_int,
@@ -400,7 +400,7 @@ extern "C" {
         argv: *mut *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_sm_acct_mgmt(
         pamh: *mut pam_handle_t,
         flags: libc::c_int,
@@ -408,7 +408,7 @@ extern "C" {
         argv: *mut *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_sm_open_session(
         pamh: *mut pam_handle_t,
         flags: libc::c_int,
@@ -416,7 +416,7 @@ extern "C" {
         argv: *mut *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_sm_close_session(
         pamh: *mut pam_handle_t,
         flags: libc::c_int,
@@ -424,7 +424,7 @@ extern "C" {
         argv: *mut *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_sm_chauthtok(
         pamh: *mut pam_handle_t,
         flags: libc::c_int,
@@ -709,67 +709,67 @@ fn bindgen_test_layout_spwd() {
         )
     );
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_getpwnam(pamh: *mut pam_handle_t, user: *const libc::c_char) -> *mut passwd;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_getpwuid(pamh: *mut pam_handle_t, uid: uid_t) -> *mut passwd;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_getgrnam(pamh: *mut pam_handle_t, group: *const libc::c_char) -> *mut group;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_getgrgid(pamh: *mut pam_handle_t, gid: gid_t) -> *mut group;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_getspnam(pamh: *mut pam_handle_t, user: *const libc::c_char) -> *mut spwd;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_user_in_group_nam_nam(
         pamh: *mut pam_handle_t,
         user: *const libc::c_char,
         group: *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_user_in_group_nam_gid(
         pamh: *mut pam_handle_t,
         user: *const libc::c_char,
         group: gid_t,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_user_in_group_uid_nam(
         pamh: *mut pam_handle_t,
         user: uid_t,
         group: *const libc::c_char,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_user_in_group_uid_gid(
         pamh: *mut pam_handle_t,
         user: uid_t,
         group: gid_t,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_getlogin(pamh: *mut pam_handle_t) -> *const libc::c_char;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_read(
         fd: libc::c_int,
         buffer: *mut libc::c_char,
         count: libc::c_int,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_write(
         fd: libc::c_int,
         buffer: *const libc::c_char,
         count: libc::c_int,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_audit_write(
         pamh: *mut pam_handle_t,
         type_: libc::c_int,
@@ -862,14 +862,14 @@ fn bindgen_test_layout_pam_modutil_privs() {
         )
     );
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_drop_priv(
         pamh: *mut pam_handle_t,
         p: *mut pam_modutil_privs,
         pw: *const passwd,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_regain_priv(
         pamh: *mut pam_handle_t,
         p: *mut pam_modutil_privs,
@@ -879,7 +879,7 @@ pub const pam_modutil_redirect_fd_PAM_MODUTIL_IGNORE_FD: pam_modutil_redirect_fd
 pub const pam_modutil_redirect_fd_PAM_MODUTIL_PIPE_FD: pam_modutil_redirect_fd = 1;
 pub const pam_modutil_redirect_fd_PAM_MODUTIL_NULL_FD: pam_modutil_redirect_fd = 2;
 pub type pam_modutil_redirect_fd = libc::c_uint;
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_sanitize_helper_fds(
         pamh: *mut pam_handle_t,
         redirect_stdin: pam_modutil_redirect_fd,
@@ -887,7 +887,7 @@ extern "C" {
         redirect_stderr: pam_modutil_redirect_fd,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn pam_modutil_search_key(
         pamh: *mut pam_handle_t,
         file_name: *const libc::c_char,

@@ -1,13 +1,13 @@
 [package]
 name = "sudo-rs"
 description = "A memory safe implementation of sudo and su."
-version = "1.6.0-ubumpu"
+version = "1.8.13-argh-linux"
 license = "Apache-2.0 OR MIT"
-edition = "2021"
+edition = "2024"
 repository = "https://github.com/memorysafety/sudo-rs"
 homepage = "https://github.com/memorysafety/sudo-rs"
 publish = true
-rust-version = "1.65"
+rust-version = "1.85"
 categories = ["command-line-interface"]
 
 resolver = "2"

@@ -4,25 +4,25 @@ use std::io;
 use std::process::{Command, Stdio};
 
 use crate::exec::event::{EventHandle, EventRegistry, PollEvent, Process, StopReason};
-use crate::exec::use_pty::monitor::exec_monitor;
 use crate::exec::use_pty::SIGCONT_FG;
+use crate::exec::use_pty::monitor::exec_monitor;
 use crate::exec::{
-    cond_fmt, handle_sigchld, opt_fmt, signal_fmt, terminate_process, ExecOutput, HandleSigchld,
-    ProcessOutput,
+    ExecOutput, HandleSigchld, ProcessOutput, cond_fmt, handle_sigchld, opt_fmt, signal_fmt,
+    terminate_process,
 };
 use crate::exec::{
+    ExitReason,
     io_util::retry_while_interrupted,
     use_pty::backchannel::{BackchannelPair, MonitorMessage, ParentBackchannel, ParentMessage},
-    ExitReason,
 };
 use crate::log::{dev_error, dev_info, dev_warn};
 use crate::system::signal::{
-    consts::*, register_handlers, SignalHandler, SignalHandlerBehavior, SignalNumber, SignalSet,
-    SignalStream,
+    SignalHandler, SignalHandlerBehavior, SignalNumber, SignalSet, SignalStream, consts::*,
+    register_handlers,
 };
 use crate::system::term::{Pty, PtyFollower, PtyLeader, Terminal, UserTerm};
 use crate::system::wait::WaitOptions;
-use crate::system::{chown, fork, getpgrp, kill, killpg, FileCloser, ForkResult, Group, User};
+use crate::system::{FileCloser, ForkResult, Group, User, chown, fork, getpgrp, kill, killpg};
 use crate::system::{getpgid, interface::ProcessId};
 
 use super::pipe::Pipe;
@@ -220,10 +220,10 @@ pub(in crate::exec) fn exec_pty(
     )?;
 
     // Restore the signal mask now that the handlers have been setup.
-    if let Some(set) = original_set {
-        if let Err(err) = set.set_mask() {
-            dev_warn!("cannot restore signal mask: {err}");
-        }
+    if let Some(set) = original_set
+        && let Err(err) = set.set_mask()
+    {
+        dev_warn!("cannot restore signal mask: {err}");
     }
 
     let exit_reason = closure.run(&mut registry);
@@ -235,12 +235,12 @@ pub(in crate::exec) fn exec_pty(
     // Restore the terminal settings
     if closure.term_raw {
         // Only restore the terminal if sudo is the foreground process.
-        if let Ok(pgrp) = closure.tty_pipe.left().tcgetpgrp() {
-            if pgrp == closure.parent_pgrp {
-                match closure.tty_pipe.left_mut().restore(false) {
-                    Ok(()) => closure.term_raw = false,
-                    Err(err) => dev_warn!("cannot restore terminal settings: {err}"),
-                }
+        if let Ok(pgrp) = closure.tty_pipe.left().tcgetpgrp()
+            && pgrp == closure.parent_pgrp
+        {
+            match closure.tty_pipe.left_mut().restore(false) {
+                Ok(()) => closure.term_raw = false,
+                Err(err) => dev_warn!("cannot restore terminal settings: {err}"),
             }
         }
     }
@@ -426,10 +426,10 @@ impl ParentClosure {
                 return true;
             }
 
-            if let Ok(signaler_pgrp) = getpgid(signaler_pid) {
-                if Some(signaler_pgrp) == self.command_pid || signaler_pgrp == self.sudo_pid {
-                    return true;
-                }
+            if let Ok(signaler_pgrp) = getpgid(signaler_pid)
+                && (Some(signaler_pgrp) == self.command_pid || signaler_pgrp == self.sudo_pid)
+            {
+                return true;
             }
         }
 

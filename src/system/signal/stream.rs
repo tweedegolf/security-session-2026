@@ -11,9 +11,10 @@ use std::{
 use crate::{cutils::cerr, log::dev_error};
 
 use super::{
+    SignalNumber,
     handler::{SignalHandler, SignalHandlerBehavior},
     info::SignalInfo,
-    signal_name, SignalNumber,
+    signal_name,
 };
 
 static STREAM: OnceLock<SignalStream> = OnceLock::new();

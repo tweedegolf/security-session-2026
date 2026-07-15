@@ -11,7 +11,7 @@ pub enum Error {
     Configuration(String),
     Options(String),
     Pam(PamError),
-    IoError(Option<PathBuf>, std::io::Error),
+    Io(Option<PathBuf>, std::io::Error),
     MaxAuthAttempts(usize),
 }
 
@@ -26,7 +26,7 @@ impl fmt::Display for Error {
             Error::Configuration(e) => write!(f, "invalid configuration: {e}"),
             Error::Options(e) => write!(f, "{e}"),
             Error::Pam(e) => write!(f, "PAM error: {e}"),
-            Error::IoError(location, e) => {
+            Error::Io(location, e) => {
                 if let Some(path) = location {
                     write!(f, "cannot execute '{}': {e}", path.display())
                 } else {
@@ -48,7 +48,7 @@ impl From<PamError> for Error {
 
 impl From<std::io::Error> for Error {
     fn from(err: std::io::Error) -> Self {
-        Error::IoError(None, err)
+        Error::Io(None, err)
     }
 }
 

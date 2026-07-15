@@ -24,8 +24,7 @@ pub(crate) fn cited_error(message: &str, range: Range<(usize, usize)>, path: imp
             .take(col - 1)
             .map(|c| if c.is_whitespace() { c } else { ' ' })
             .collect::<String>();
-        let lineunder = std::iter::repeat('~')
-            .take(end_col - col)
+        let lineunder = std::iter::repeat_n('~', end_col - col)
             .skip(1)
             .collect::<String>();
         eprintln!("{line}");
@@ -49,5 +48,3 @@ macro_rules! diagnostic {
         eprintln!("sudo-rs: {}", format!($str));
     };
 }
-
-pub(crate) use diagnostic;

@@ -148,7 +148,9 @@ fn trailing_env_vars_are_external_args() {
     );
     assert_eq!(
         cmd.args(),
-        vec!["command", "BAZ=3", "arg", "FOOBAR=4", "command", "arg", "BARBAZ=5"]
+        vec![
+            "command", "BAZ=3", "arg", "FOOBAR=4", "command", "arg", "BARBAZ=5"
+        ]
     );
 }
 

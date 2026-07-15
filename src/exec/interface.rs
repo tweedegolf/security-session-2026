@@ -1,7 +1,7 @@
 use std::io::{self, ErrorKind};
 use std::path::PathBuf;
 
-use crate::common::{context::LaunchType, Context};
+use crate::common::{Context, context::LaunchType};
 use crate::system::{Group, User};
 
 pub trait RunOptions {

@@ -10,19 +10,12 @@ pub type PamResult<T, E = PamError> = Result<T, E>;
 pub enum PamErrorType {
     /// There was no error running the PAM command
     Success,
-    ///
     OpenError,
-    ///
     SymbolError,
-    ///
     ServiceError,
-    ///
     SystemError,
-    ///
     BufferError,
-    ///
     ConversationError,
-    ///
     PermissionDenied,
     /// The maximum number of authentication attempts was reached and no more
     /// attempts should be made.
@@ -47,27 +40,17 @@ pub enum PamErrorType {
     CredentialsError,
     /// The user account is expired and can no longer be used.
     AccountExpired,
-    ///
     AuthTokenExpired,
-    ///
     SessionError,
-    ///
     AuthTokenError,
-    ///
     AuthTokenRecoveryError,
-    ///
     AuthTokenLockBusy,
-    ///
     AuthTokenDisableAging,
-    ///
     NoModuleData,
-    ///
     Ignore,
     /// The application should exit immediately.
     Abort,
-    ///
     TryAgain,
-    ///
     ModuleUnknown,
     /// The application tried to set/delete an undefined or inaccessible item.
     BadItem, // Extension in OpenPAM and LinuxPAM
@@ -184,8 +167,8 @@ impl PamErrorType {
 
 #[derive(Debug)]
 pub enum PamError {
-    UnexpectedNulByte(NulError),
-    Utf8Error(Utf8Error),
+    UnexpectedNulByte,
+    Utf8Error,
     InvalidState,
     Pam(PamErrorType, String),
     IoError(std::io::Error),
@@ -202,22 +185,22 @@ impl From<std::io::Error> for PamError {
 }
 
 impl From<NulError> for PamError {
-    fn from(err: NulError) -> Self {
-        PamError::UnexpectedNulByte(err)
+    fn from(_err: NulError) -> Self {
+        PamError::UnexpectedNulByte
     }
 }
 
 impl From<Utf8Error> for PamError {
-    fn from(err: Utf8Error) -> Self {
-        PamError::Utf8Error(err)
+    fn from(_err: Utf8Error) -> Self {
+        PamError::Utf8Error
     }
 }
 
 impl fmt::Display for PamError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            PamError::UnexpectedNulByte(_) => write!(f, "Unexpected nul byte in input"),
-            PamError::Utf8Error(_) => write!(f, "Could not read input data as UTF-8 string"),
+            PamError::UnexpectedNulByte => write!(f, "Unexpected nul byte in input"),
+            PamError::Utf8Error => write!(f, "Could not read input data as UTF-8 string"),
             PamError::InvalidState => {
                 write!(
                     f,

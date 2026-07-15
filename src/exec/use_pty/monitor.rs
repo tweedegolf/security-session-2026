@@ -12,28 +12,27 @@ use crate::exec::{
 };
 use crate::exec::{opt_fmt, signal_fmt};
 use crate::system::signal::{
-    consts::*, register_handlers, SignalHandler, SignalHandlerBehavior, SignalNumber, SignalSet,
-    SignalStream,
+    SignalHandler, SignalHandlerBehavior, SignalNumber, SignalSet, SignalStream, consts::*,
+    register_handlers,
 };
 use crate::{
-    exec::{
-        event::{PollEvent, StopReason},
-        use_pty::{SIGCONT_BG, SIGCONT_FG},
-        ProcessOutput,
-    },
-    log::{dev_error, dev_info, dev_warn},
-    system::FileCloser,
-};
-use crate::{
-    exec::{handle_sigchld, terminate_process, HandleSigchld},
+    exec::{HandleSigchld, handle_sigchld, terminate_process},
     system::{
-        fork, getpgid, getpgrp,
+        ForkResult, fork, getpgid, getpgrp,
         interface::ProcessId,
         kill, setpgid, setsid,
         term::{PtyFollower, Terminal},
         wait::{Wait, WaitError, WaitOptions},
-        ForkResult,
     },
+};
+use crate::{
+    exec::{
+        ProcessOutput,
+        event::{PollEvent, StopReason},
+        use_pty::{SIGCONT_BG, SIGCONT_FG},
+    },
+    log::{dev_error, dev_info, dev_warn},
+    system::FileCloser,
 };
 
 use super::CommandStatus;
@@ -123,20 +122,18 @@ pub(super) fn exec_monitor(
     )?;
 
     // Restore the signal mask now that the handlers have been setup.
-    if let Some(set) = original_set {
-        if let Err(err) = set.set_mask() {
-            dev_warn!("cannot restore signal mask: {err}");
-        }
+    if let Some(set) = original_set
+        && let Err(err) = set.set_mask()
+    {
+        dev_warn!("cannot restore signal mask: {err}");
     }
 
     // Set the foreground group for the pty follower.
-    if foreground {
-        if let Err(err) = closure.pty_follower.tcsetpgrp(closure.command_pgrp) {
-            dev_error!(
-                "cannot set foreground progess group to {} (command): {err}",
-                closure.command_pgrp
-            );
-        }
+    if foreground && let Err(err) = closure.pty_follower.tcsetpgrp(closure.command_pgrp) {
+        dev_error!(
+            "cannot set foreground progess group to {} (command): {err}",
+            closure.command_pgrp
+        );
     }
 
     // FIXME (ogsudo): Here's where the signal mask is removed because the handlers for the signals
@@ -220,10 +217,10 @@ fn exec_command(
     }
 
     // Restore the signal mask now that the handlers have been setup.
-    if let Some(set) = original_set {
-        if let Err(err) = set.set_mask() {
-            dev_warn!("cannot restore signal mask: {err}");
-        }
+    if let Some(set) = original_set
+        && let Err(err) = set.set_mask()
+    {
+        dev_warn!("cannot restore signal mask: {err}");
     }
 
     command.exec()
@@ -423,10 +420,10 @@ fn is_self_terminating(
             return true;
         }
 
-        if let Ok(grp_leader) = getpgid(signaler_pid) {
-            if grp_leader == command_pgrp {
-                return true;
-            }
+        if let Ok(grp_leader) = getpgid(signaler_pid)
+            && grp_leader == command_pgrp
+        {
+            return true;
         }
     }
 
@@ -469,10 +466,10 @@ impl<'a> HandleSigchld for MonitorClosure<'a> {
 
     fn on_stop(&mut self, signal: c_int, _registry: &mut EventRegistry<Self>) {
         // Save the foreground process group ID so we can restore it later.
-        if let Ok(pgrp) = self.pty_follower.tcgetpgrp() {
-            if pgrp != self.monitor_pgrp {
-                self.command_pgrp = pgrp;
-            }
+        if let Ok(pgrp) = self.pty_follower.tcgetpgrp()
+            && pgrp != self.monitor_pgrp
+        {
+            self.command_pgrp = pgrp;
         }
         self.backchannel
             .send(&CommandStatus::Stop(signal).into())

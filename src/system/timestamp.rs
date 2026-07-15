@@ -7,11 +7,11 @@ use std::{
 use crate::log::{auth_info, auth_warn};
 
 use super::{
+    Process, WithProcess,
     audit::secure_open_cookie_file,
     file::Lockable,
     interface::UserId,
     time::{Duration, SystemTime},
-    Process, WithProcess,
 };
 
 /// Truncates or extends the underlying data
@@ -42,9 +42,12 @@ pub struct SessionRecordFile<'u, IO> {
 }
 
 impl<'u> SessionRecordFile<'u, File> {
-    const BASE_PATH: &str = "/var/run/sudo-rs/ts";
+    const BASE_PATH: &'static str = "/var/run/sudo-rs/ts";
 
-    pub fn open_for_user(user: &'u str, timeout: Duration) -> io::Result<SessionRecordFile<File>> {
+    pub fn open_for_user(
+        user: &'u str,
+        timeout: Duration,
+    ) -> io::Result<SessionRecordFile<'u, File>> {
         let mut path = PathBuf::from(Self::BASE_PATH);
         path.push(user);
         SessionRecordFile::new(user, secure_open_cookie_file(&path)?, timeout)
@@ -61,7 +64,11 @@ impl<'u, IO: Read + Write + Seek + SetLength + Lockable> SessionRecordFile<'u, I
     /// Create a new SessionRecordFile from the given i/o stream.
     /// Timestamps in this file are considered valid if they were created or
     /// updated at most `timeout` time ago.
-    pub fn new(for_user: &'u str, io: IO, timeout: Duration) -> io::Result<SessionRecordFile<IO>> {
+    pub fn new(
+        for_user: &'u str,
+        io: IO,
+        timeout: Duration,
+    ) -> io::Result<SessionRecordFile<'u, IO>> {
         let mut session_records = SessionRecordFile {
             io,
             timeout,
@@ -85,7 +92,10 @@ impl<'u, IO: Read + Write + Seek + SetLength + Lockable> SessionRecordFile<'u, I
             Some(v) if v == Self::FILE_VERSION => (),
             x => {
                 if let Some(v) = x {
-                    auth_info!("Session records file for user '{for_user}' has invalid version {v}, only file version {} is supported, resetting", Self::FILE_VERSION);
+                    auth_info!(
+                        "Session records file for user '{for_user}' has invalid version {v}, only file version {} is supported, resetting",
+                        Self::FILE_VERSION
+                    );
                 } else {
                     auth_info!(
                         "Session records file did not contain file version information, resetting"
@@ -166,7 +176,10 @@ impl<'u, IO: Read + Write + Seek + SetLength + Lockable> SessionRecordFile<'u, I
         match self.io.read_exact(&mut buf) {
             Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => {
                 // there was half a record here, we clear the rest of the file
-                auth_info!("Found incomplete record in session records file for {}, clearing rest of the file", self.for_user);
+                auth_info!(
+                    "Found incomplete record in session records file for {}, clearing rest of the file",
+                    self.for_user
+                );
                 self.io.set_len(curr_pos as usize)?;
                 return Ok(None);
             }
@@ -179,7 +192,10 @@ impl<'u, IO: Read + Write + Seek + SetLength + Lockable> SessionRecordFile<'u, I
             Err(_) => {
                 // any error assumes that this file is nonsense from this point
                 // onwards, so we clear the file up to the start of this record
-                auth_info!("Found invalid record in session records file for {}, clearing rest of the file", self.for_user);
+                auth_info!(
+                    "Found invalid record in session records file for {}, clearing rest of the file",
+                    self.for_user
+                );
 
                 self.io.set_len(curr_pos as usize)?;
                 Ok(None)
@@ -532,7 +548,7 @@ impl SessionRecord {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidData,
                     "Invalid boolean value detected in input stream",
-                ))
+                ));
             }
         };
 

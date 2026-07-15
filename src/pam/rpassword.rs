@@ -17,7 +17,7 @@ use std::io::{self, Error, ErrorKind, Read};
 use std::os::fd::{AsRawFd, RawFd};
 use std::{fs, mem};
 
-use libc::{tcsetattr, termios, ECHO, ECHONL, TCSANOW};
+use libc::{ECHO, ECHONL, TCSANOW, tcsetattr, termios};
 
 use crate::cutils::cerr;
 
@@ -78,6 +78,7 @@ fn read_unbuffered(source: &mut impl io::Read) -> io::Result<PamBuffer> {
     let mut pwd_iter = password.iter_mut();
 
     const EOL: u8 = 0x0A;
+    #[allow(clippy::unbuffered_bytes)]
     let input = source.bytes().take_while(|x| x.as_ref().ok() != Some(&EOL));
 
     for read_byte in input {

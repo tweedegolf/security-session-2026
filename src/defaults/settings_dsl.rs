@@ -84,12 +84,12 @@ macro_rules! defaults {
                           let datum = restrict(sliceify!($value));
                           let mut result = tupleify!(datum$(, restrict($negate))?).into();
                           $(
-                              if let SudoDefault::Integer(_, ref mut checker) = &mut result {
+                              if let SudoDefault::Integer(_, checker) = &mut result {
                                   *checker = |text| i64::from_str_radix(text, 10$(*0 + $radix)?).ok().filter(|val| ($first ..= $last).contains(val));
                               }
                           )?
                           $(
-                              if let SudoDefault::Integer(_, ref mut checker) = &mut result {
+                              if let SudoDefault::Integer(_, checker) = &mut result {
                                   *checker = $fn
                               }
                           )?

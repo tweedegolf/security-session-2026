@@ -2,7 +2,7 @@
 #![allow(unused)]
 use std::{
     collections::BTreeSet,
-    ffi::{c_int, c_uint, CStr, CString},
+    ffi::{CStr, CString, c_int, c_uint},
     fs::OpenOptions,
     io,
     mem::MaybeUninit,
@@ -71,10 +71,10 @@ impl FileCloser {
         }
 
         for next_fd in fds {
-            if let Some(min_fd) = curr_fd.checked_add(1) {
-                if let Some(max_fd) = next_fd.checked_sub(1) {
-                    close_range(min_fd, max_fd)?;
-                }
+            if let Some(min_fd) = curr_fd.checked_add(1)
+                && let Some(max_fd) = next_fd.checked_sub(1)
+            {
+                close_range(min_fd, max_fd)?;
             }
 
             curr_fd = next_fd;
@@ -258,42 +258,44 @@ impl User {
     /// This function expects `pwd` to be a result from a succesful call to `getpwXXX_r`.
     /// (It can cause UB if any of `pwd`'s pointed-to strings does not have a null-terminator.)
     unsafe fn from_libc(pwd: &libc::passwd) -> User {
-        let mut buf_len: libc::c_int = 32;
-        let mut groups_buffer: Vec<libc::gid_t>;
+        unsafe {
+            let mut buf_len: libc::c_int = 32;
+            let mut groups_buffer: Vec<libc::gid_t>;
 
-        while {
-            groups_buffer = vec![0; buf_len as usize];
-            let result = unsafe {
-                libc::getgrouplist(
-                    pwd.pw_name,
-                    pwd.pw_gid,
-                    groups_buffer.as_mut_ptr(),
-                    &mut buf_len,
-                )
-            };
+            while {
+                groups_buffer = vec![0; buf_len as usize];
+                let result = unsafe {
+                    libc::getgrouplist(
+                        pwd.pw_name,
+                        pwd.pw_gid,
+                        groups_buffer.as_mut_ptr(),
+                        &mut buf_len,
+                    )
+                };
 
-            result == -1
-        } {
-            if buf_len >= 65536 {
-                panic!("user has too many groups (> 65536), this should not happen");
+                result == -1
+            } {
+                if buf_len >= 65536 {
+                    panic!("user has too many groups (> 65536), this should not happen");
+                }
+
+                buf_len *= 2;
             }
 
-            buf_len *= 2;
-        }
+            groups_buffer.resize_with(buf_len as usize, || {
+                panic!("invalid groups count returned from getgrouplist, this should not happen")
+            });
 
-        groups_buffer.resize_with(buf_len as usize, || {
-            panic!("invalid groups count returned from getgrouplist, this should not happen")
-        });
-
-        User {
-            uid: pwd.pw_uid,
-            gid: pwd.pw_gid,
-            name: string_from_ptr(pwd.pw_name),
-            gecos: string_from_ptr(pwd.pw_gecos),
-            home: os_string_from_ptr(pwd.pw_dir).into(),
-            shell: os_string_from_ptr(pwd.pw_shell).into(),
-            passwd: string_from_ptr(pwd.pw_passwd),
-            groups: groups_buffer,
+            User {
+                uid: pwd.pw_uid,
+                gid: pwd.pw_gid,
+                name: string_from_ptr(pwd.pw_name),
+                gecos: string_from_ptr(pwd.pw_gecos),
+                home: os_string_from_ptr(pwd.pw_dir).into(),
+                shell: os_string_from_ptr(pwd.pw_shell).into(),
+                passwd: string_from_ptr(pwd.pw_passwd),
+                groups: groups_buffer,
+            }
         }
     }
 
@@ -374,24 +376,26 @@ impl Group {
     /// In particular the grp.gr_mem pointer is assumed to be non-null, and pointing to a
     /// null-terminated list; the pointed-to strings are expected to be null-terminated.
     unsafe fn from_libc(grp: &libc::group) -> Group {
-        // find out how many members we have
-        let mut mem_count = 0;
-        while !(*grp.gr_mem.offset(mem_count)).is_null() {
-            mem_count += 1;
-        }
+        unsafe {
+            // find out how many members we have
+            let mut mem_count = 0;
+            while !(*grp.gr_mem.offset(mem_count)).is_null() {
+                mem_count += 1;
+            }
 
-        // convert the members to a slice and then put them into a vec of strings
-        let mut members = Vec::with_capacity(mem_count as usize);
-        let mem_slice = std::slice::from_raw_parts(grp.gr_mem, mem_count as usize);
-        for mem in mem_slice {
-            members.push(string_from_ptr(*mem));
-        }
+            // convert the members to a slice and then put them into a vec of strings
+            let mut members = Vec::with_capacity(mem_count as usize);
+            let mem_slice = std::slice::from_raw_parts(grp.gr_mem, mem_count as usize);
+            for mem in mem_slice {
+                members.push(string_from_ptr(*mem));
+            }
 
-        Group {
-            gid: grp.gr_gid,
-            name: string_from_ptr(grp.gr_name),
-            passwd: string_from_ptr(grp.gr_passwd),
-            members,
+            Group {
+                gid: grp.gr_gid,
+                name: string_from_ptr(grp.gr_name),
+                passwd: string_from_ptr(grp.gr_passwd),
+                members,
+            }
         }
     }
 
@@ -509,11 +513,7 @@ impl Process {
     /// Return the parent process identifier for the current process
     pub fn parent_id() -> Option<ProcessId> {
         let pid = unsafe { libc::getppid() };
-        if pid == 0 {
-            None
-        } else {
-            Some(pid)
-        }
+        if pid == 0 { None } else { Some(pid) }
     }
 
     /// Return the process group id for the current process
@@ -550,10 +550,7 @@ impl Process {
         // the startime field is stored in ticks since the system start, so we need to know how many
         // ticks go into a second
         let ticks_per_second = crate::cutils::sysconf(libc::_SC_CLK_TCK).ok_or_else(|| {
-            io::Error::new(
-                io::ErrorKind::Other,
-                "Could not retrieve system config variable for ticks per second",
-            )
+            io::Error::other("Could not retrieve system config variable for ticks per second")
         })? as u64;
 
         // finally compute the system time at which the process was started
@@ -640,9 +637,8 @@ mod tests {
     use libc::SIGKILL;
 
     use super::{
-        fork, getpgrp, setpgid,
+        ForkResult, Group, User, WithProcess, fork, getpgrp, setpgid,
         wait::{Wait, WaitOptions},
-        ForkResult, Group, User, WithProcess,
     };
 
     #[test]

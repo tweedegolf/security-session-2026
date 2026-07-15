@@ -272,14 +272,11 @@ impl<T: Parse> Parse for Option<T> {
 }
 
 /// Parsing method for lists of items separated by a given character; this adheres to the contract of the [Parse] trait.
-pub(super) fn parse_list<T: Parse>(
+pub(super) fn parse_list<T: Parse + UserFriendly>(
     sep_by: char,
     max: usize,
     stream: &mut impl CharStream,
-) -> Parsed<Vec<T>>
-where
-    T: Parse + UserFriendly,
-{
+) -> Parsed<Vec<T>> {
     let mut elems = Vec::new();
     elems.push(try_nonterminal(stream)?);
     while maybe(try_syntax(sep_by, stream))?.is_some() {
@@ -399,8 +396,12 @@ mod test {
         assert_eq!(input("hello\n   world\n"), vec![s("hello"), s("world")]);
         assert_eq!(input("hello\nworld  \n"), vec![s("hello"), s("world")]);
         assert_eq!(input("hello\nworld")[0..2], vec![s("hello"), s("world")]);
-        let Err(_) = input("hello\nworld")[2] else { panic!() };
-        let Err(_) = input("hello\nworld:\n")[2] else { panic!() };
+        let Err(_) = input("hello\nworld")[2] else {
+            panic!()
+        };
+        let Err(_) = input("hello\nworld:\n")[2] else {
+            panic!()
+        };
     }
     #[test]
     fn whitespace_test() {

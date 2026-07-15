@@ -66,10 +66,10 @@ impl Sudoers {
             am_user.is_root() || (request.user == am_user && in_group(am_user, request.group));
 
         let mut flags = check_permission(self, am_user, on_host, request);
-        if let Some(Tag { passwd, .. }) = flags.as_mut() {
-            if skip_passwd {
-                *passwd = false
-            }
+        if let Some(Tag { passwd, .. }) = flags.as_mut()
+            && skip_passwd
+        {
+            *passwd = false
         }
 
         Judgement {
@@ -101,7 +101,6 @@ pub(super) struct AliasTable {
 }
 
 /// A vector with a list defining the order in which it needs to be processed
-
 type VecOrd<T> = (Vec<usize>, Vec<T>);
 
 fn elems<T>(vec: &VecOrd<T>) -> impl Iterator<Item = &T> {
@@ -112,9 +111,6 @@ fn elems<T>(vec: &VecOrd<T>) -> impl Iterator<Item = &T> {
 /// user/group. Not that in the sudoers file, later permissions override earlier restrictions.
 /// The `cmdline` argument should already be ready to essentially feed to an exec() call; or be
 /// a special command like 'sudoedit'.
-
-// This code is structure to allow easily reading the 'happy path'; i.e. as soon as something
-// doesn't match, we escape using the '?' mechanism.
 fn check_permission<User: UnixUser + PartialEq<User>, Group: UnixGroup>(
     Sudoers { rules, aliases, .. }: &Sudoers,
     am_user: &User,
@@ -163,13 +159,12 @@ fn check_permission<User: UnixUser + PartialEq<User>, Group: UnixGroup>(
 /// Process a raw parsed AST bit of RunAs + Command specifications:
 /// - RunAs specifications distribute over the commands that follow (until overridden)
 /// - Tags accumulate over the entire line
-
 fn distribute_tags(
     runas_cmds: &[(Option<RunAs>, CommandSpec)],
 ) -> impl Iterator<Item = (Option<&RunAs>, (Tag, &Spec<Command>))> {
     runas_cmds.iter().scan(
         (None, Default::default()),
-        |(mut last_runas, tag), (runas, CommandSpec(mods, cmd))| {
+        |&mut (mut last_runas, ref mut tag), (runas, CommandSpec(mods, cmd))| {
             last_runas = runas.as_ref().or(last_runas);
             for f in mods {
                 f(tag);
@@ -188,7 +183,6 @@ type FoundAliases = HashMap<String, bool>;
 /// Find an item matching a certain predicate in an collection (optionally attributed) list of
 /// identifiers; identifiers can be directly identifying, wildcards, and can either be positive or
 /// negative (i.e. preceeded by an even number of exclamation marks in the sudoers file)
-
 fn find_item<'a, Predicate, Iter, T: 'a>(
     items: Iter,
     matches: &Predicate,
@@ -272,7 +266,7 @@ fn in_group(user: &impl UnixUser, group: &impl UnixGroup) -> bool {
 fn match_group(group: &impl UnixGroup) -> impl Fn(&Identifier) -> bool + '_ {
     move |id| match id {
         Identifier::ID(num) => group.as_gid() == *num,
-        Identifier::Name(name) => group.try_as_name().map_or(false, |s| s == name),
+        Identifier::Name(name) => group.try_as_name().is_some_and(|s| s == name),
     }
 }
 
@@ -290,24 +284,23 @@ fn match_group_alias(group: &impl UnixGroup) -> impl Fn(&UserSpecifier) -> bool 
 
 fn match_token<T: basic_parser::Token + std::ops::Deref<Target = String>>(
     text: &str,
-) -> (impl Fn(&T) -> bool + '_) {
+) -> impl Fn(&T) -> bool + '_ {
     move |token| token.as_str() == text
 }
 
-fn match_command<'a>((cmd, args): (&'a Path, &'a [String])) -> (impl Fn(&Command) -> bool + 'a) {
+fn match_command<'a>((cmd, args): (&'a Path, &'a [String])) -> impl Fn(&Command) -> bool + 'a {
     let opts = glob::MatchOptions {
         require_literal_separator: true,
         ..glob::MatchOptions::new()
     };
     move |(cmdpat, argpat)| {
         cmdpat.matches_path_with(cmd, opts)
-            && argpat.as_ref().map_or(true, |vec| args == vec.as_ref())
+            && argpat.as_ref().is_none_or(|vec| args == vec.as_ref())
     }
 }
 
 /// Find all the aliases that a object is a member of; this requires [sanitize_alias_table] to have run first;
 /// I.e. this function should not be "pub".
-
 fn get_aliases<Predicate, T>(table: &VecOrd<Def<T>>, pred: &Predicate) -> FoundAliases
 where
     Predicate: Fn(&T) -> bool,
@@ -330,7 +323,6 @@ where
 }
 
 /// Code to map an ast::Identifier to the UnixUser trait
-
 fn match_identifier(user: &impl UnixUser, ident: &ast::Identifier) -> bool {
     match ident {
         Identifier::Name(name) => user.has_name(name),
@@ -357,7 +349,7 @@ impl Default for Settings {
             list: Default::default(),
         };
 
-        use crate::defaults::{sudo_default, OptTuple, SudoDefault};
+        use crate::defaults::{OptTuple, SudoDefault, sudo_default};
         for key in crate::defaults::ALL_PARAMS.iter() {
             match sudo_default(key).expect("internal error") {
                 SudoDefault::Flag(default) => {
@@ -389,6 +381,7 @@ impl Default for Settings {
 }
 
 /// Process a sudoers-parsing file into a workable AST
+#[allow(non_local_definitions)]
 fn analyze(sudoers: impl IntoIterator<Item = basic_parser::Parsed<Sudo>>) -> (Sudoers, Vec<Error>) {
     use ConfigValue::*;
     use Directive::*;
@@ -443,7 +436,8 @@ fn analyze(sudoers: impl IntoIterator<Item = basic_parser::Parsed<Sudo>>) -> (Su
 
                         Sudo::IncludeDir(path) => {
                             let Ok(files) = std::fs::read_dir(&path) else {
-                                diagnostics.push(Error(None, format!("cannot open sudoers file {path}")));
+                                diagnostics
+                                    .push(Error(None, format!("cannot open sudoers file {path}")));
                                 continue;
                             };
                             let mut safe_files = files
@@ -521,7 +515,6 @@ fn analyze(sudoers: impl IntoIterator<Item = basic_parser::Parsed<Sudo>>) -> (Su
 /// Alias definition inin a Sudoers file can come in any order; and aliases can refer to other aliases, etc.
 /// It is much easier if they are presented in a "definitional order" (i.e. aliases that use other aliases occur later)
 /// At the same time, this is a good place to detect problems in the aliases, such as unknown aliases and cycles.
-
 fn sanitize_alias_table<T>(table: &Vec<Def<T>>, diagnostics: &mut Vec<Error>) -> Vec<usize> {
     fn remqualify<U>(item: &Qualified<U>) -> &U {
         match item {
@@ -547,8 +540,11 @@ fn sanitize_alias_table<T>(table: &Vec<Def<T>>, diagnostics: &mut Vec<Error>) ->
             if self.seen.insert(pos) {
                 let Def(_, members) = &self.table[pos];
                 for elem in members {
-                    let Meta::Alias(name) = remqualify(elem) else { break };
-                    let Some(dependency) = self.table.iter().position(|Def(id,_)| id==name) else {
+                    let Meta::Alias(name) = remqualify(elem) else {
+                        break;
+                    };
+                    let Some(dependency) = self.table.iter().position(|Def(id, _)| id == name)
+                    else {
                         self.complain(format!("undefined alias: '{name}'"));
                         continue;
                     };

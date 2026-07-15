@@ -7,7 +7,7 @@ use std::{
     str::FromStr,
 };
 
-use super::{context::LaunchType, Error};
+use super::{Error, context::LaunchType};
 
 #[derive(PartialEq, Debug)]
 enum NameOrId<'a, T: FromStr> {
@@ -158,13 +158,7 @@ pub(super) fn resolve_path(command: &Path, path: &str) -> Option<PathBuf> {
                 env::current_dir()
                     .ok()
                     .map(|dir| dir.join(command))
-                    .and_then(|path| {
-                        if is_valid_executable(&path) {
-                            Some(path)
-                        } else {
-                            None
-                        }
-                    })
+                    .filter(is_valid_executable)
             } else {
                 None
             }
@@ -176,7 +170,7 @@ mod tests {
     use std::path::PathBuf;
 
     use super::resolve_path;
-    use super::{resolve_current_user, resolve_target_user_and_group, NameOrId};
+    use super::{NameOrId, resolve_current_user, resolve_target_user_and_group};
 
     // this test is platform specific -> should be changed when targetting different platforms
     #[test]

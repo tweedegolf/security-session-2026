@@ -1,17 +1,17 @@
 #![forbid(unsafe_code)]
 
-use crate::cli::{help, SudoAction, SudoOptions};
-use crate::common::{resolve::resolve_current_user, Context, Error};
+use crate::cli::{SudoAction, SudoOptions, help};
+use crate::common::{Context, Error, resolve::resolve_current_user};
 use crate::log::dev_info;
 use crate::system::timestamp::RecordScope;
-use crate::system::{time::Duration, timestamp::SessionRecordFile, Process};
+use crate::system::{Process, time::Duration, timestamp::SessionRecordFile};
 use pam::PamAuthenticator;
 use pipeline::{Pipeline, PolicyPlugin};
 use std::env;
 use std::path::Path;
 
+#[macro_use]
 mod diagnostic;
-use diagnostic::diagnostic;
 mod pam;
 mod pipeline;
 

@@ -6,25 +6,25 @@ use std::{
 };
 
 use super::{
+    ExitReason, HandleSigchld, ProcessOutput,
     event::PollEvent,
     event::{EventRegistry, Process, StopReason},
     io_util::was_interrupted,
-    terminate_process, ExitReason, HandleSigchld, ProcessOutput,
+    terminate_process,
 };
 use crate::system::signal::{
-    consts::*, register_handlers, SignalHandler, SignalHandlerBehavior, SignalNumber, SignalSet,
-    SignalStream,
+    SignalHandler, SignalHandlerBehavior, SignalNumber, SignalSet, SignalStream, consts::*,
+    register_handlers,
 };
 use crate::{
     exec::{handle_sigchld, opt_fmt, signal_fmt},
     log::{dev_error, dev_info, dev_warn},
     system::{
-        fork, getpgid, getpgrp,
+        FileCloser, ForkResult, fork, getpgid, getpgrp,
         interface::ProcessId,
         kill, killpg,
         term::{Terminal, UserTerm},
         wait::WaitOptions,
-        FileCloser, ForkResult,
     },
 };
 
@@ -60,10 +60,10 @@ pub(super) fn exec_no_pty(sudo_pid: ProcessId, mut command: Command) -> io::Resu
         file_closer.close_the_universe()?;
 
         // Restore the signal mask now that the handlers have been setup.
-        if let Some(set) = original_set {
-            if let Err(err) = set.set_mask() {
-                dev_warn!("cannot restore signal mask: {err}");
-            }
+        if let Some(set) = original_set
+            && let Err(err) = set.set_mask()
+        {
+            dev_warn!("cannot restore signal mask: {err}");
         }
 
         let err = command.exec();
@@ -85,10 +85,10 @@ pub(super) fn exec_no_pty(sudo_pid: ProcessId, mut command: Command) -> io::Resu
     let mut closure = ExecClosure::new(command_pid, sudo_pid, errpipe_rx, &mut registry)?;
 
     // Restore the signal mask now that the handlers have been setup.
-    if let Some(set) = original_set {
-        if let Err(err) = set.set_mask() {
-            dev_warn!("cannot restore signal mask: {err}");
-        }
+    if let Some(set) = original_set
+        && let Err(err) = set.set_mask()
+    {
+        dev_warn!("cannot restore signal mask: {err}");
     }
 
     let command_exit_reason = match registry.event_loop(&mut closure) {
@@ -154,10 +154,10 @@ impl ExecClosure {
                 return true;
             }
 
-            if let Ok(signaler_pgrp) = getpgid(signaler_pid) {
-                if Some(signaler_pgrp) == self.command_pid || signaler_pgrp == self.sudo_pid {
-                    return true;
-                }
+            if let Ok(signaler_pgrp) = getpgid(signaler_pid)
+                && (Some(signaler_pgrp) == self.command_pid || signaler_pgrp == self.sudo_pid)
+            {
+                return true;
             }
         }
 
@@ -183,22 +183,19 @@ impl ExecClosure {
             // This means that the command was stopped trying to access the terminal. If the
             // terminal has a different foreground process group and we own the terminal, we give
             // it to the command and let it continue.
-            if let SIGTTOU | SIGTTIN = signal {
-                if saved_pgrp == self.parent_pgrp {
-                    if let Some(command_pgrp) = self.command_pid.and_then(|pid| getpgid(pid).ok()) {
-                        if command_pgrp != self.parent_pgrp
-                            && opt_tty
-                                .as_ref()
-                                .is_some_and(|tty| tty.tcsetpgrp_nobg(command_pgrp).is_ok())
-                        {
-                            if let Err(err) = killpg(command_pgrp, SIGCONT) {
-                                dev_warn!("cannot send SIGCONT to command ({command_pgrp}): {err}");
-                            }
-
-                            return;
-                        }
-                    }
+            if let SIGTTOU | SIGTTIN = signal
+                && saved_pgrp == self.parent_pgrp
+                && let Some(command_pgrp) = self.command_pid.and_then(|pid| getpgid(pid).ok())
+                && command_pgrp != self.parent_pgrp
+                && opt_tty
+                    .as_ref()
+                    .is_some_and(|tty| tty.tcsetpgrp_nobg(command_pgrp).is_ok())
+            {
+                if let Err(err) = killpg(command_pgrp, SIGCONT) {
+                    dev_warn!("cannot send SIGCONT to command ({command_pgrp}): {err}");
                 }
+
+                return;
             }
         }
 
@@ -222,10 +219,10 @@ impl ExecClosure {
 
         if let Some(saved_pgrp) = opt_pgrp {
             // Restore the foreground process group after resuming.
-            if saved_pgrp != self.parent_pgrp {
-                if let Some(tty) = opt_tty {
-                    tty.tcsetpgrp_nobg(saved_pgrp).ok();
-                }
+            if saved_pgrp != self.parent_pgrp
+                && let Some(tty) = opt_tty
+            {
+                tty.tcsetpgrp_nobg(saved_pgrp).ok();
             }
         }
     }

@@ -1,7 +1,7 @@
 mod user_term;
 
 use std::{
-    ffi::{c_uchar, CStr, CString, OsStr, OsString},
+    ffi::{CStr, CString, OsStr, OsString, c_uchar},
     fs::File,
     io,
     os::{
@@ -184,7 +184,7 @@ mod tests {
         process::exit,
     };
 
-    use crate::system::{fork, getpgid, setsid, term::*, ForkResult};
+    use crate::system::{ForkResult, fork, getpgid, setsid, term::*};
 
     #[test]
     fn open_pty() {

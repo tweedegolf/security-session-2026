@@ -2,7 +2,7 @@ use std::{borrow::Cow, io};
 
 use crate::log::dev_warn;
 
-use super::{consts::*, set::SignalAction, signal_name, SignalNumber};
+use super::{SignalNumber, consts::*, set::SignalAction, signal_name};
 
 /// A handler for a signal.
 ///

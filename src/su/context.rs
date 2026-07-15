@@ -5,9 +5,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::common::resolve::is_valid_executable;
-use crate::common::resolve::resolve_current_user;
-use crate::common::{error::Error, Environment};
+use crate::common::resolve::{is_valid_executable, resolve_current_user};
+use crate::common::{Environment, error::Error};
 use crate::exec::RunOptions;
 use crate::log::user_warn;
 use crate::system::{Group, Process, User};

@@ -15,7 +15,7 @@ pub trait Policy {
         Authorization::Forbidden
     }
 
-    fn chdir(&self) -> DirChange {
+    fn chdir(&self) -> DirChange<'_> {
         DirChange::Strict(None)
     }
 
@@ -68,7 +68,7 @@ impl Policy for Judgement {
         &self.settings.list["env_check"]
     }
 
-    fn chdir(&self) -> DirChange {
+    fn chdir(&self) -> DirChange<'_> {
         match self.flags.as_ref().expect("not authorized").cwd.as_ref() {
             None => DirChange::Strict(None),
             Some(super::ChDir::Any) => DirChange::Any,

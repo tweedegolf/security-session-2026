@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::ffi::OsString;
 
 use crate::common::context::LaunchType;
-use crate::common::{error::Error, Context};
+use crate::common::{Context, error::Error};
 use crate::log::{dev_info, user_warn};
 use crate::pam::{CLIConverser, Converser, PamContext, PamError, PamErrorType, PamResult};
 use crate::system::term::current_tty_name;

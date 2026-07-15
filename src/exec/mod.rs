@@ -6,7 +6,7 @@ mod use_pty;
 
 use std::{
     borrow::Cow,
-    ffi::{c_int, CString, OsStr},
+    ffi::{CString, OsStr, c_int},
     io,
     os::unix::ffi::OsStrExt,
     os::unix::process::CommandExt,
@@ -37,7 +37,7 @@ pub use interface::RunOptions;
 use self::{
     event::{EventRegistry, Process},
     io_util::was_interrupted,
-    use_pty::{exec_pty, SIGCONT_BG, SIGCONT_FG},
+    use_pty::{SIGCONT_BG, SIGCONT_FG, exec_pty},
 };
 
 /// Based on `ogsudo`s `exec_pty` function.
@@ -213,11 +213,7 @@ fn signal_fmt(signal: SignalNumber) -> Cow<'static, str> {
 }
 
 const fn cond_fmt<'a>(cond: bool, true_s: &'a str, false_s: &'a str) -> &'a str {
-    if cond {
-        true_s
-    } else {
-        false_s
-    }
+    if cond { true_s } else { false_s }
 }
 
 const fn opt_fmt(cond: bool, s: &str) -> &str {

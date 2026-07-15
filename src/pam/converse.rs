@@ -2,7 +2,7 @@ use crate::cutils::string_from_ptr;
 
 use super::sys::*;
 
-use super::{error::PamResult, rpassword, securemem::PamBuffer, PamError, PamErrorType};
+use super::{PamError, PamErrorType, error::PamResult, rpassword, securemem::PamBuffer};
 
 /// Each message in a PAM conversation will have a message style. Each of these
 /// styles must be handled separately.
@@ -132,7 +132,7 @@ pub struct CLIConverser {
 use rpassword::Terminal;
 
 impl CLIConverser {
-    fn open(&self) -> std::io::Result<Terminal> {
+    fn open(&self) -> std::io::Result<Terminal<'_>> {
         if self.use_stdin {
             Terminal::open_stdie()
         } else {
@@ -274,8 +274,8 @@ pub(super) unsafe extern "C" fn converse<C: Converser>(
 #[cfg(test)]
 mod test {
     use super::*;
-    use std::pin::Pin;
     use PamMessageStyle::*;
+    use std::pin::Pin;
 
     impl SequentialConverser for String {
         fn handle_normal_prompt(&self, msg: &str) -> PamResult<PamBuffer> {

@@ -8,9 +8,9 @@ use crate::exec::{ExecOutput, ExitReason};
 use crate::log::auth_warn;
 use crate::sudo::Duration;
 use crate::sudoers::{Authorization, DirChange, Policy, PreJudgementPolicy};
+use crate::system::Process;
 use crate::system::interface::UserId;
 use crate::system::timestamp::{RecordScope, SessionRecordFile, TouchResult};
-use crate::system::Process;
 
 pub trait PolicyPlugin {
     type PreJudgementPolicy: PreJudgementPolicy;
@@ -118,7 +118,7 @@ impl<Policy: PolicyPlugin, Auth: AuthPlugin> Pipeline<Policy, Auth> {
         let exec_result = if context.command.resolved {
             log_command_execution(&context);
             crate::exec::run_command(&context, target_env)
-                .map_err(|io_error| Error::IoError(Some(context.command.command), io_error))
+                .map_err(|io_error| Error::Io(Some(context.command.command), io_error))
         } else {
             Err(Error::CommandNotFound(context.command.command))
         };
@@ -232,7 +232,7 @@ fn determine_auth_status(
     auth_uid: UserId,
     current_user: &str,
     prior_validity: Duration,
-) -> AuthStatus {
+) -> AuthStatus<'_> {
     if !must_policy_authenticate {
         AuthStatus::new(false, None)
     } else if let (true, Some(record_for)) = (use_session_records, record_for) {

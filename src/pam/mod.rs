@@ -139,11 +139,7 @@ impl<C: Converser> PamContext<C> {
 
     /// Get the PAM flag value for the silent flag
     fn silent_flag(&self) -> i32 {
-        if self.silent {
-            PAM_SILENT as i32
-        } else {
-            0
-        }
+        if self.silent { PAM_SILENT as i32 } else { 0 }
     }
 
     /// Get the PAM flag value for the disallow_null_authtok flag

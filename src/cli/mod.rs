@@ -98,7 +98,7 @@ impl SudoOptions {
                         if let Some(next) = arg_iter.next() {
                             processed.push(SudoArg::Argument(arg, next));
                         } else {
-                            Err(format!("'{}' expects an argument", &long_arg))?;
+                            Err(format!("'{}' expects an argument", long_arg))?;
                         }
                     } else {
                         processed.push(SudoArg::Flag(arg));

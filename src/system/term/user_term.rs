@@ -11,12 +11,12 @@ use std::{
 };
 
 use libc::{
-    c_void, cfgetispeed, cfgetospeed, cfmakeraw, cfsetispeed, cfsetospeed, ioctl, sigaction,
-    sigemptyset, sighandler_t, siginfo_t, sigset_t, tcflag_t, tcgetattr, tcsetattr, termios,
-    winsize, CS7, CS8, ECHO, ECHOCTL, ECHOE, ECHOK, ECHOKE, ECHONL, ICANON, ICRNL, IEXTEN, IGNCR,
-    IGNPAR, IMAXBEL, INLCR, INPCK, ISIG, ISTRIP, IUTF8, IXANY, IXOFF, IXON, NOFLSH, OCRNL, OLCUC,
-    ONLCR, ONLRET, ONOCR, OPOST, PARENB, PARMRK, PARODD, PENDIN, SIGTTOU, TCSADRAIN, TCSAFLUSH,
-    TIOCGWINSZ, TIOCSWINSZ, TOSTOP,
+    CS7, CS8, ECHO, ECHOCTL, ECHOE, ECHOK, ECHOKE, ECHONL, ICANON, ICRNL, IEXTEN, IGNCR, IGNPAR,
+    IMAXBEL, INLCR, INPCK, ISIG, ISTRIP, IUTF8, IXANY, IXOFF, IXON, NOFLSH, OCRNL, OLCUC, ONLCR,
+    ONLRET, ONOCR, OPOST, PARENB, PARMRK, PARODD, PENDIN, SIGTTOU, TCSADRAIN, TCSAFLUSH,
+    TIOCGWINSZ, TIOCSWINSZ, TOSTOP, c_void, cfgetispeed, cfgetospeed, cfmakeraw, cfsetispeed,
+    cfsetospeed, ioctl, sigaction, sigemptyset, sighandler_t, siginfo_t, sigset_t, tcflag_t,
+    tcgetattr, tcsetattr, termios, winsize,
 };
 
 use super::Terminal;
@@ -66,7 +66,7 @@ fn tcsetattr_nobg(fd: c_int, flags: c_int, tp: *const termios) -> io::Result<()>
 
     let action = sigaction {
         // Call `on_sigttou` if `SIGTTOU` arrives.
-        sa_sigaction: on_sigttou as sighandler_t,
+        sa_sigaction: on_sigttou as *const () as sighandler_t,
         // Exclude any other signals from the set
         sa_mask: {
             let mut sa_mask = MaybeUninit::<sigset_t>::uninit();
@@ -213,7 +213,7 @@ impl UserTerm {
 
         let action = sigaction {
             // Call `on_sigttou` if `SIGTTOU` arrives.
-            sa_sigaction: on_sigttou as sighandler_t,
+            sa_sigaction: on_sigttou as *const () as sighandler_t,
             // Exclude any other signals from the set
             sa_mask: {
                 let mut sa_mask = MaybeUninit::<sigset_t>::uninit();

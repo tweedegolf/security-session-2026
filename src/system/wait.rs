@@ -1,8 +1,8 @@
 use std::io;
 
 use libc::{
-    c_int, WCONTINUED, WEXITSTATUS, WIFCONTINUED, WIFEXITED, WIFSIGNALED, WIFSTOPPED, WNOHANG,
-    WSTOPSIG, WTERMSIG, WUNTRACED, __WALL,
+    __WALL, WCONTINUED, WEXITSTATUS, WIFCONTINUED, WIFEXITED, WIFSIGNALED, WIFSTOPPED, WNOHANG,
+    WSTOPSIG, WTERMSIG, WUNTRACED, c_int,
 };
 
 use crate::cutils::cerr;
@@ -185,14 +185,14 @@ mod tests {
     use libc::{SIGCONT, SIGKILL, SIGSTOP};
 
     use crate::system::{
-        fork,
+        ForkResult, fork,
         interface::ProcessId,
         kill,
         wait::{Wait, WaitError, WaitOptions, WaitPid},
-        ForkResult,
     };
 
     #[test]
+    #[allow(clippy::zombie_processes)]
     fn exit_status() {
         let command = std::process::Command::new("sh")
             .args(["-c", "sleep 0.1; exit 42"])
@@ -214,12 +214,15 @@ mod tests {
 
         // Waiting when there are no children should fail.
         let WaitError::Io(err) = command_pid.wait(WaitOptions::new()).unwrap_err() else {
-            panic!("`WaitError::NotReady` should not happens if `WaitOptions::no_hang` was not called.");
+            panic!(
+                "`WaitError::NotReady` should not happens if `WaitOptions::no_hang` was not called."
+            );
         };
         assert_eq!(err.raw_os_error(), Some(libc::ECHILD));
     }
 
     #[test]
+    #[allow(clippy::zombie_processes)]
     fn signals() {
         let command = std::process::Command::new("sh")
             .args(["-c", "sleep 1; exit 42"])
@@ -255,6 +258,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::zombie_processes)]
     fn no_hang() {
         let command = std::process::Command::new("sh")
             .args(["-c", "sleep 0.1; exit 42"])
