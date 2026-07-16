@@ -12,24 +12,6 @@ use diagnostic::diagnostic;
 mod pam;
 mod pipeline;
 
-/// show warning message when SUDO_RS_IS_UNSTABLE is not set to the appropriate value
-fn unstable_warning() {
-    let check_var = std::env::var("SUDO_RS_IS_UNSTABLE").unwrap_or_else(|_| "".to_string());
-
-    if check_var != "I accept that my system may break unexpectedly" {
-        eprintln!(
-            "WARNING!
-Sudo-rs is in the early stages of development and could potentially break your system.
-We recommend that you do not run this on any production environment. To turn off this
-warning and start using sudo-rs set the environment variable SUDO_RS_IS_UNSTABLE to
-the value `I accept that my system may break unexpectedly`. If you are unsure how to
-do this then this software is not suited for you at this time."
-        );
-
-        std::process::exit(1);
-    }
-}
-
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Default)]
@@ -41,7 +23,7 @@ impl PolicyPlugin for SudoersPolicy {
 
     fn init(&mut self) -> Result<Self::PreJudgementPolicy, Error> {
         // TODO: move to global configuration
-        let sudoers_path = "/etc/sudoers.test";
+        let sudoers_path = "/etc/sudoers";
 
         let (sudoers, syntax_errors) = sudo::sudoers::Sudoers::new(sudoers_path)
             .map_err(|e| Error::Configuration(format!("{e}")))?;
@@ -124,8 +106,6 @@ fn sudo_process() -> Result<(), Error> {
             std::process::exit(1);
         }
     };
-
-    unstable_warning();
 
     let mut pipeline = Pipeline {
         policy: SudoersPolicy::default(),
