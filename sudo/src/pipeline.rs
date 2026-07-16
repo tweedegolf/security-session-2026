@@ -30,6 +30,24 @@ pub struct Pipeline<Policy: PolicyPlugin, Auth: AuthPlugin> {
     pub authenticator: Auth,
 }
 
+fn log_command_execution(context: &Context) {
+    use std::ffi::OsStr;
+    let pwd = sudo::system::escape_os_str_lossy(
+        std::env::current_dir()
+            .as_ref()
+            .map(|s| s.as_os_str())
+            .unwrap_or_else(|_| OsStr::new("unknown")),
+    );
+    let user = context.target_user.name.escape_debug().collect::<String>();
+    sudo::log::auth_info!(
+        "{} : PWD={} ; USER={} ; COMMAND={}",
+        &context.current_user.name,
+        pwd,
+        user,
+        &context.command
+    );
+}
+
 impl<Policy: PolicyPlugin, Auth: AuthPlugin> Pipeline<Policy, Auth> {
     pub fn run(&mut self, sudo_options: SudoOptions) -> Result<(), Error> {
         let pre = self.policy.init()?;
@@ -66,6 +84,7 @@ impl<Policy: PolicyPlugin, Auth: AuthPlugin> Pipeline<Policy, Auth> {
         let pid = context.process.pid;
 
         // run command and return corresponding exit code
+        log_command_execution(&context);
         let (reason, emulate_default_handler) = sudo::exec::run_command(context, target_env)?;
 
         self.authenticator.cleanup();
