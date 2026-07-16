@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use crate::{resolve::resolve_path, Error};
+use sudo_system::escape_os_str_lossy;
 
 #[derive(Debug)]
 #[cfg_attr(test, derive(Eq, PartialEq))]
@@ -52,6 +53,19 @@ impl CommandAndArguments {
         }
 
         Ok(CommandAndArguments { command, arguments })
+    }
+}
+
+impl std::fmt::Display for CommandAndArguments {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let cmd = escape_os_str_lossy(self.command.as_os_str());
+        let args = self
+            .arguments
+            .iter()
+            .map(|a| a.escape_default().collect::<String>())
+            .collect::<Vec<_>>()
+            .join(" ");
+        write!(f, "{} {}", cmd, args)
     }
 }
 

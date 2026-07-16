@@ -2,9 +2,12 @@
 
 use pam::authenticate;
 use std::env;
+use std::ffi::OsStr;
 use sudo_cli::SudoOptions;
 use sudo_common::{Context, Error};
 use sudo_env::environment;
+use sudo_log::auth_info;
+use sudo_system::escape_os_str_lossy;
 use sudoers::{Authorization, DirChange, Judgement, Policy, PreJudgementPolicy, Sudoers};
 
 #[macro_use]
@@ -67,31 +70,11 @@ fn apply_policy_to_context(context: &mut Context, policy: &Judgement) -> Result<
     Ok(())
 }
 
-/// show warning message when SUDO_RS_IS_UNSTABLE is not set to the appropriate value
-fn unstable_warning() {
-    let check_var = std::env::var("SUDO_RS_IS_UNSTABLE").unwrap_or_else(|_| "".to_string());
-
-    if check_var != "I accept that my system may break unexpectedly" {
-        eprintln!(
-            "WARNING!
-Sudo-rs is in the early stages of development and could potentially break your system.
-We recommend that you do not run this on any production environment. To turn off this
-warning and start using sudo-rs set the environment variable SUDO_RS_IS_UNSTABLE to
-the value `I accept that my system may break unexpectedly`. If you are unsure how to
-do this then this software is not suited for you at this time."
-        );
-
-        std::process::exit(1);
-    }
-}
-
 fn sudo_process() -> Result<std::process::ExitStatus, Error> {
     sudo_log::SudoLogger::new().into_global_logger();
 
     // parse cli options
     let sudo_options = SudoOptions::parse();
-
-    unstable_warning();
 
     // parse sudoers file
     let sudoers = parse_sudoers()?;
@@ -124,7 +107,25 @@ fn sudo_process() -> Result<std::process::ExitStatus, Error> {
     let target_env = environment::get_target_environment(current_env, &context, &policy);
 
     // run command and return corresponding exit code
+    log_command_execution(&context);
     Ok(sudo_exec::run_command(context, target_env)?)
+}
+
+fn log_command_execution(context: &Context) {
+    let pwd = escape_os_str_lossy(
+        std::env::current_dir()
+            .as_ref()
+            .map(|s| s.as_os_str())
+            .unwrap_or_else(|_| OsStr::new("unknown")),
+    );
+    let user = context.target_user.name.escape_debug().collect::<String>();
+    auth_info!(
+        "{} : PWD={} ; USER={} ; COMMAND={}",
+        &context.current_user.name,
+        pwd,
+        user,
+        &context.command
+    );
 }
 
 fn main() {
