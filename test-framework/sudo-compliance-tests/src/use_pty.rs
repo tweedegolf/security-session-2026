@@ -194,29 +194,3 @@ fn stderr_pipe() -> Result<()> {
 
     Ok(())
 }
-
-fn parse_ps_aux(ps_aux: &str) -> Vec<PsAuxEntry> {
-    let mut entries = vec![];
-    for line in ps_aux.lines().skip(1 /* header */) {
-        let columns = line.split_ascii_whitespace().collect::<Vec<_>>();
-
-        let entry = PsAuxEntry {
-            command: columns[10..].join(" "),
-            pid: columns[1].parse().expect("invalid PID"),
-            process_state: columns[7].to_owned(),
-            tty: columns[6].to_owned(),
-        };
-
-        entries.push(entry);
-    }
-
-    entries
-}
-
-#[derive(Debug)]
-struct PsAuxEntry {
-    command: String,
-    pid: u32,
-    process_state: String,
-    tty: String,
-}

@@ -5,7 +5,6 @@ version = "1.8.13-argh-linux"
 license = "Apache-2.0 OR MIT"
 edition = "2024"
 repository = "https://github.com/memorysafety/sudo-rs"
-homepage = "https://github.com/memorysafety/sudo-rs"
 publish = true
 rust-version = "1.85"
 categories = ["command-line-interface"]
